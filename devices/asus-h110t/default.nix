@@ -74,6 +74,10 @@
                 service = "https://localhost:${config.liuxu.nixos.caddy.port}";
                 originRequest.originServerName = "fedi.lialh4.cyou";
               };
+              "relight.lialh4.cyou" = {
+                service = "https://localhost:${config.liuxu.nixos.caddy.port}";
+                originRequest.originServerName = "relight.lialh4.cyou";
+              };
             };
           };
         };
@@ -111,20 +115,42 @@
           ];
         };
       };
+      discourse = {
+        enable = true;
+        service = {
+          hostname = "relight.lialh4.cyou";
+          admin = {
+            username = "lialh4";
+            email = "lialh4qwq@outlook.com";
+            fullName = "LiAlH4";
+          };
+          mail.contactEmailAddress = "lialh4qwq@outlook.com";
+          siteSettings = {
+            email.disable_emails = "yes";
+            login.must_approve_users = true;
+            required = {
+              title = "Project ReLight";
+              site_description = "Project ReLight 社区论坛";
+            };
+          };
+        };
+      };
       kernel.package = pkgs.cachyosKernels.linuxPackages-cachyos-latest-lto-x86_64-v3;
       misskey = {
         enable = true;
-        database.createLocally = true;
-        redis.createLocally = true;
-        meilisearch.createLocally = true;
-        meilisearch.keyFile = config.vaultix.secrets."meilisearch/masterKey".path;
-        settings = {
-          url = "https://fedi.lialh4.cyou/";
-          mediaProxy = "https://misskey-media-proxy.lialh4.cyou";
-          allowedPrivateNetworks = [ "198.18.0.0/15" ];
-          fulltextSearch.provider = "meilisearch";
-          meilisearch.index = "fedi_lialh4_cyou";
-          setupPassword = "@SETUP_PASSWORD@";
+        service = {
+          database.createLocally = true;
+          redis.createLocally = true;
+          meilisearch.createLocally = true;
+          meilisearch.keyFile = config.vaultix.secrets."meilisearch/masterKey".path;
+          settings = {
+            url = "https://fedi.lialh4.cyou/";
+            mediaProxy = "https://misskey-media-proxy.lialh4.cyou";
+            allowedPrivateNetworks = [ "198.18.0.0/15" ];
+            fulltextSearch.provider = "meilisearch";
+            meilisearch.index = "fedi_lialh4_cyou";
+            setupPassword = "@SETUP_PASSWORD@";
+          };
         };
       };
       network = {
@@ -206,6 +232,16 @@
             "cloudflared/tunnels/LiAlH4-Server/tunnelId" = { };
             "cloudflared/tunnels/LiAlH4-Server/tunnelSecret" = { };
             "cloudflared/tunnels/LiAlH4-Server/endpoint" = { };
+            "discourse/adminPassword" = {
+              owner = "discourse";
+              group = "discourse";
+              mode = "0400";
+            };
+            "discourse/secretKeyBase" = {
+              owner = "discourse";
+              group = "discourse";
+              mode = "0400";
+            };
             "samba/users/lialh4/password" = { };
             "soulsteads-messaging/matrix-token" = { };
             "users/lialh4/hashedPassword" = { };
