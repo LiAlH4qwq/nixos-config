@@ -22,8 +22,18 @@ enabling features across NixOS / home-manager / nix-on-droid scopes.
    git branch -D <branch>
    ```
 
-5. Do not push, delete branches, or rewrite history unless the user asks.
-6. Keep commits focused; one logical change per commit on the branch.
+5. **Delete integrated feature branches.** After a successful squash, do not leave the
+   old branch behind. Do not delete unmerged branches unless the user asks.
+6. **`^lgtm` is the integration trigger.** When the user replies `^lgtm` as the whole
+   message, treat it as explicit approval to:
+   - commit any remaining branch changes,
+   - squash the current feature branch into `main`,
+   - push `main`,
+   - delete the integrated branch locally (and on `origin` if it was pushed).
+
+   Outside `^lgtm`, do not push, delete branches, or rewrite history unless the user
+   explicitly asks.
+7. Keep commits focused; one logical change per commit on the branch.
 
 ## Repo map
 
