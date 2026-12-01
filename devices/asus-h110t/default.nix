@@ -126,13 +126,20 @@
           };
           mail.contactEmailAddress = "lialh4qwq@outlook.com";
           siteSettings = {
-            email.disable_emails = "yes";
+            email.disable_emails = "no";
             login.must_approve_users = true;
             required = {
               title = "Project ReLight";
               site_description = "Project ReLight 社区论坛";
             };
           };
+        };
+        smtp = {
+          serverAddress = "smtp.resend.com";
+          port = 587;
+          username = "resend";
+          passwordFile = config.vaultix.secrets."discourse/smtpPassword".path;
+          fromAddress = "noreply@relight.lialh4.cyou";
         };
       };
       kernel.package = pkgs.cachyosKernels.linuxPackages-cachyos-latest-lto-x86_64-v3;
@@ -238,6 +245,11 @@
               mode = "0400";
             };
             "discourse/secretKeyBase" = {
+              owner = "discourse";
+              group = "discourse";
+              mode = "0400";
+            };
+            "discourse/smtpPassword" = {
               owner = "discourse";
               group = "discourse";
               mode = "0400";

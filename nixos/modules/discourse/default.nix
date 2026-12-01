@@ -37,6 +37,69 @@
             Local port of the dedicated Discourse Redis instance.
           '';
         };
+        smtp = lib.mkOption {
+          type = lib.types.submodule {
+            options = {
+              serverAddress = lib.mkOption {
+                type = lib.types.nullOr lib.types.str;
+                default = null;
+                description = desc ''
+                  Address of the outgoing SMTP relay used to send mail.
+                  `null` leaves outgoing mail unconfigured.
+                '';
+              };
+              port = lib.mkOption {
+                type = lib.types.port;
+                default = 587;
+                description = desc "Port of the outgoing SMTP relay.";
+              };
+              username = lib.mkOption {
+                type = lib.types.nullOr lib.types.str;
+                default = null;
+                description = desc "Username for outgoing SMTP authentication.";
+              };
+              passwordFile = lib.mkOption {
+                type = lib.types.nullOr lib.types.str;
+                default = null;
+                description = desc ''
+                  File containing the outgoing SMTP password.
+                  This must be a runtime path string, not a Nix path.
+                '';
+              };
+              fromAddress = lib.mkOption {
+                type = lib.types.nullOr lib.types.str;
+                default = null;
+                description = desc ''
+                  From address used for essential system mail.
+                  `null` keeps the upstream hostname-based default.
+                '';
+              };
+              authentication = lib.mkOption {
+                type = lib.types.nullOr (
+                  lib.types.enum [
+                    "plain"
+                    "login"
+                    "cram_md5"
+                  ]
+                );
+                default = "plain";
+                description = desc "Outgoing SMTP authentication method.";
+              };
+              enableStartTLSAuto = lib.mkOption {
+                type = lib.types.bool;
+                default = true;
+                description = desc "Whether to negotiate STARTTLS on the outgoing SMTP connection.";
+              };
+              forceTLS = lib.mkOption {
+                type = lib.types.bool;
+                default = false;
+                description = desc "Force implicit TLS (RFC 8314) instead of STARTTLS.";
+              };
+            };
+          };
+          default = { };
+          description = desc "Send-only SMTP relay configuration for Discourse.";
+        };
       };
     apply =
       let
@@ -55,6 +118,18 @@
           secretKeyBaseFile = config.vaultix.secrets."discourse/secretKeyBase".path;
           admin.passwordFile = config.vaultix.secrets."discourse/adminPassword".path;
           siteSettings.security.force_https = lib.mkForce true;
+          mail.outgoing = lib.mkIf (cfg.smtp.serverAddress != null) {
+            inherit (cfg.smtp)
+              serverAddress
+              port
+              username
+              passwordFile
+              authentication
+              enableStartTLSAuto
+              forceTLS
+              ;
+          };
+          mail.notificationEmailAddress = lib.mkIf (cfg.smtp.fromAddress != null) cfg.smtp.fromAddress;
         };
         services.nginx.recommendedProxySettings = lib.mkForce false;
         services.nginx.appendHttpConfig = ''
