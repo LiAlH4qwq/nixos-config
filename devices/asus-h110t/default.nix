@@ -126,11 +126,21 @@
           };
           mail.contactEmailAddress = "lialh4qwq@outlook.com";
           siteSettings = {
-            email.disable_emails = "no";
+            email = {
+              disable_digest_emails = true;
+              disable_emails = "no";
+              email_time_window_mins = 2000000000;
+              personal_email_time_window_seconds = 2000000000;
+            };
             login.must_approve_users = true;
             required = {
               title = "Project ReLight";
               site_description = "Project ReLight 社区论坛";
+            };
+            user_preferences = {
+              default_email_digest_frequency = 0;
+              default_email_level = 2;
+              default_email_messages_level = 2;
             };
           };
         };
