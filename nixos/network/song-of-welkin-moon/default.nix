@@ -77,14 +77,26 @@
           package = pkgs.unstable.sing-box;
         };
       };
-      systemd.services.hoyofall =
-        let
-          after = [ "vaultix-activate.service" ];
-        in
-        {
-          inherit after;
-          requires = after;
-        };
+      systemd.services = lib.mkMerge [
+        (
+          let
+            after = [ "vaultix-activate.service" ];
+          in
+          {
+            hoyofall = {
+              inherit after;
+              requires = after;
+            };
+          }
+        )
+        (lib.mapAttrs' (
+          id: _:
+          lib.nameValuePair "cloudflared-tunnel-${id}" {
+            partOf = [ "sing-box.service" ];
+            after = [ "sing-box.service" ];
+          }
+        ) config.liuxu.nixos.cloudflared.tunnels)
+      ];
     };
   };
 }
