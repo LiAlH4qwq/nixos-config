@@ -14,7 +14,7 @@
           pi-coding-agent-settings = {
             target = ".pi/agent/settings.json";
             text = builtins.toJSON {
-              lastChangelogVersion = pkgs.unstable.pi-coding-agent.version;
+              lastChangelogVersion = pkgs.pi-coding-agent.version;
               packages = map (x: "npm:${x}") (
                 (map (x: "pi-${x}") [
                   "commandcode-provider"

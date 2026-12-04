@@ -39,18 +39,6 @@
       );
       bottles = prev.bottles.override { removeWarningPopup = true; };
       btop-theme-rose-pine-dawn = config.packages.btop-theme-rose-pine-dawn;
-      cloudflare-ddns = prev.cloudflare-ddns.overrideAttrs (
-        new: old: {
-          version = "1.17.0";
-          src = prev.fetchFromGitHub {
-            owner = "favonia";
-            repo = "cloudflare-ddns";
-            tag = "v${new.version}";
-            hash = "sha256-03aXACmEXX75CGvnf1vuXhsMEcLb1W8/LL6GrdPORWE=";
-          };
-          vendorHash = "sha256-/vo5msKJ9J6Ga7BqGwavLlUGUSvkaCtmYFDI/2zBCv4=";
-        }
-      );
       dangling-checker = config.packages.dangling-checker;
       disable-dwt-in-hsr = config.packages.disable-dwt-in-hsr;
       hyprland = prev.hyprland.overrideAttrs (old: {
@@ -62,33 +50,14 @@
         };
       });
       kill-focused-window = config.packages.kill-focused-window;
-      lix = prev.lix.overrideAttrs (old: {
-        # Fix github ci fail.
-        doInstallCheck = false;
-      });
-      niri = prev.niri.overrideAttrs (old: {
-        patches = (old.patches or [ ]) ++ [
-          (prev.fetchpatch {
-            url = "https://patch-diff.githubusercontent.com/raw/niri-wm/niri/pull/1791.patch";
-            hash = "sha256-qUiaHnQy1n9KYzYcaXawcF8nLpniQ20TnLLyp6tKfr0=";
-          })
-        ];
-      });
       nushell-skill = config.packages.nushell-skill;
       pi-catppuccin-latte = config.packages.pi-catppuccin-latte;
-      pnpm_11 = final.unstable.pnpm_11;
+      # nixos-26.11's qq points at a removed download; use the rolling source.
       qq = prev.qq.overrideAttrs (old: {
-        version = "3.2.32-2026-07-30";
-        src = prev.fetchurl {
-          url = "https://qqdl.gtimg.cn/qqfile/QQNT/9.9.33/release/c97651b2/QQ_3.2.32_260730_amd64_01.deb";
-          hash = "sha256-ga4rhULvUxH8cuz1PJpSOSPINFacew2lLgv0Nguctfk=";
-        };
+        inherit (final.unstable.qq) name version src;
       });
+      rose-pine-gtk-theme = config.packages.rose-pine-gtk-theme;
       soulsteads-messaging = config.packages.soulsteads-messaging;
-      # nixos-26.05 ships VSCode 1.144 with a stale ripgrep patch that fails to
-      # build; nixpkgs-unstable already has the `@vscode/ripgrep-universal` fix.
-      # Drop this once the stable branch catches up.
-      vscode = final.unstable.vscode;
       waydroid-lineage-vanilla = config.packages.waydroid-lineage-vanilla;
       wechat = prev.symlinkJoin {
         name = "wechat-${prev.wechat.version}";

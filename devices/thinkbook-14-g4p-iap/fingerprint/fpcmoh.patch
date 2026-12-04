@@ -1,8 +1,8 @@
 diff --git a/data/autosuspend.hwdb b/data/autosuspend.hwdb
-index 9115fb0..e14d2b7 100644
+index dcf2d11..928812b 100644
 --- a/data/autosuspend.hwdb
 +++ b/data/autosuspend.hwdb
-@@ -193,6 +193,11 @@ usb:v10A5pC844*
+@@ -215,6 +215,11 @@ usb:v10A5p9B24*
   ID_AUTOSUSPEND=1
   ID_PERSIST=0
  
@@ -14,14 +14,14 @@ index 9115fb0..e14d2b7 100644
  # Supported by libfprint driver goodixmoc
  usb:v27C6p5840*
  usb:v27C6p6014*
-@@ -401,7 +406,6 @@ usb:v0A5Cp5867*
- usb:v0BDAp5812*
+@@ -475,7 +480,6 @@ usb:v0BDAp5812*
  usb:v10A5p0007*
  usb:v10A5p9200*
+ usb:v10A5p9201*
 -usb:v10A5p9800*
  usb:v10A5pA120*
  usb:v10A5pA900*
- usb:v10A5pE340*
+ usb:v10A5pA921*
 diff --git a/libfprint/drivers/fpcmoh/fpc.c b/libfprint/drivers/fpcmoh/fpc.c
 new file mode 100644
 index 0000000..e75baac
@@ -2211,60 +2211,50 @@ index 0000000..ec5883d
 +
 +#endif // __FPCLIB_API_H__
 diff --git a/libfprint/fprint-list-udev-hwdb.c b/libfprint/fprint-list-udev-hwdb.c
-index 5cb8d68..73f2aa9 100644
+index 539f3e6..76c470a 100644
 --- a/libfprint/fprint-list-udev-hwdb.c
 +++ b/libfprint/fprint-list-udev-hwdb.c
-@@ -97,7 +97,6 @@ static const FpIdEntry allowlist_id_table[] = {
-   { .vid = 0x0bda, .pid = 0x5812 },
+@@ -124,7 +124,6 @@ static const FpIdEntry allowlist_id_table[] = {
    { .vid = 0x10a5, .pid = 0x0007 },
    { .vid = 0x10a5, .pid = 0x9200 },
+   { .vid = 0x10a5, .pid = 0x9201 },
 -  { .vid = 0x10a5, .pid = 0x9800 },
    { .vid = 0x10a5, .pid = 0xa120 },
    { .vid = 0x10a5, .pid = 0xa900 },
-   { .vid = 0x10a5, .pid = 0xe340 },
+   { .vid = 0x10a5, .pid = 0xa921 },
 diff --git a/libfprint/meson.build b/libfprint/meson.build
-index 0ca1767..21403a9 100644
+index f11533c..598b33e 100644
 --- a/libfprint/meson.build
 +++ b/libfprint/meson.build
-@@ -149,6 +149,8 @@ driver_sources = {
-         [ 'drivers/goodixmoc/goodix.c', 'drivers/goodixmoc/goodix_proto.c' ],
-     'fpcmoc' :
-         [ 'drivers/fpcmoc/fpc.c' ],
-+    'fpcmoh' :
-+        [ 'drivers/fpcmoh/fpc.c' ],
-     'realtek' :
-         [ 'drivers/realtek/realtek.c' ],
-     'focaltech_moc' :
-@@ -166,6 +168,8 @@ helper_sources = {
-         [ ],
-     'udev' :
-         [ ],
-+    'fpcbep' :
-+        [ ],
-     'virtual' :
-         [ 'drivers/virtual-device-listener.c' ],
+@@ -135,6 +135,7 @@ driver_sources = {
+         'drivers/goodixmoc/goodix_proto.c',
+     ),
+     'fpcmoc' : files('drivers/fpcmoc/fpc.c'),
++    'fpcmoh' : files('drivers/fpcmoh/fpc.c'),
+     'realtek' : files('drivers/realtek/realtek.c'),
+     'focaltech_moc' : files('drivers/focaltech_moc/focaltech_moc.c'),
+     'mafpmoc' : files('drivers/mafpmoc/mafpmoc.c'),
+@@ -148,6 +149,7 @@ helper_sources = {
+     'openssl': files(),
+     'pixman': files(),
+     'udev': files(),
++    'fpcbep': files(),
+     'virtual': files('drivers/virtual-device-listener.c'),
  }
+ 
 diff --git a/meson.build b/meson.build
-index baafa19..6f04587 100644
+index ab09dc1..52f2675 100644
 --- a/meson.build
 +++ b/meson.build
-@@ -142,6 +142,7 @@ default_drivers = [
-     'goodixmoc',
-     'nb1010',
-     'fpcmoc',
-+    'fpcmoh',
-     'realtek',
-     'focaltech_moc',
- ]
-@@ -211,6 +212,7 @@ driver_helper_mapping = {
-     'aes4000' : [ 'aeslib', 'aes3k' ],
-     'uru4000' : [ 'openssl' ],
-     'elanspi' : [ 'udev' ],
-+    'fpcmoh' :  [ 'fpcbep' ],
-     'virtual_image'          : [ 'virtual' ],
-     'virtual_device'         : [ 'virtual' ],
-     'virtual_device_storage' : [ 'virtual' ],
-@@ -284,6 +286,13 @@ foreach i : driver_helpers
+@@ -143,6 +143,7 @@ drivers_info = {
+     'goodixmoc': {},
+     'nb1010': {},
+     'fpcmoc': {},
++    'fpcmoh': { 'helper': ['fpcbep'] },
+     'realtek': {},
+     'focaltech_moc': {},
+     'mafpmoc': {},
+@@ -254,6 +255,13 @@ foreach i : driver_helpers
          libfprint_conf.set10('HAVE_UDEV', true)
  
          optional_deps += gudev_dep

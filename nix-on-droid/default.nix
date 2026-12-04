@@ -13,11 +13,5 @@
       dir = ./nixos-shim;
       base = [ ];
     })
-    (lib.nix-tree-modules.mkTree {
-      inherit scopes;
-      scopeName = "nix-on-droid";
-      dir = ./proot;
-      base = [ ];
-    })
   ];
 }

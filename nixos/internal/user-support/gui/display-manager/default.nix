@@ -27,7 +27,6 @@
         {
           services.displayManager.noctalia-greeter = {
             enable = true;
-            package = pkgs.unstable.noctalia-greeter;
             settings.cursor = {
               theme = "BreezeX-RosePineDawn-Linux";
               package = pkgs.rose-pine-cursor;

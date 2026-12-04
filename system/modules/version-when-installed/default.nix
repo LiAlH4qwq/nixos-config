@@ -7,7 +7,7 @@
     lib.mkOption {
       type = lib.types.singleLineStr;
       default = "25.11";
-      example = "26.05";
+      example = "26.11";
       description = desc ''
         Reflects NixOS version **when system get installed**.
           Do not change it after install **unless needed**!

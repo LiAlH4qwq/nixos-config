@@ -16,7 +16,6 @@
     programs.noctalia = {
       enable = true;
       systemd.enable = true;
-      package = pkgs.unstable.noctalia;
       settings = {
         weather.enabled = false;
         osd.position = "bottom_center";

@@ -2,6 +2,7 @@
   here = { };
   programs.nushell = {
     enable = true;
+    loadSessionVariables = false;
     settings.show_banner = false;
     extraConfig = ''
       source ${./completion-menu.nu}

@@ -109,7 +109,8 @@
       programs = {
         firefox = {
           enable = true;
-          # 26.05's default, to suppress warning when state version is 25.11.
+          # Use the XDG path to suppress the legacy-path warning when the
+          # state version is 25.11.
           configPath = "${config.xdg.configHome}/mozilla/firefox";
           profiles.default = cpSettings;
         };

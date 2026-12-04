@@ -37,7 +37,7 @@
       };
     in
     lib.mkIf cfg.enable {
-      services.matrix-continuwuity.package = lib.mkDefault pkgs.matrix-continuwuity_latest;
+      services.matrix-continuwuity.package = lib.mkDefault pkgs.matrix-continuwuity;
       liuxu.nixos.caddy = {
         enable = true;
         virtualHosts.continuwuity = {

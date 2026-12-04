@@ -2,7 +2,6 @@
   config,
   inputs,
   lib,
-  pkgs,
   ...
 }:
 {
@@ -72,10 +71,7 @@
           };
           environmentFile = config.vaultix.templates."hoyofall/default".path;
         };
-        sing-box = {
-          enable = true;
-          package = pkgs.unstable.sing-box;
-        };
+        sing-box.enable = true;
       };
       systemd.services = lib.mkMerge [
         (

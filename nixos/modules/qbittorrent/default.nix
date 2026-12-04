@@ -13,7 +13,7 @@
       services = {
         qbittorrent = {
           enable = true;
-          package = pkgs.unstable.qbittorrent-enhanced-nox;
+          package = pkgs.qbittorrent-enhanced-nox;
         };
         peer-ban-helper.enable = true;
       };

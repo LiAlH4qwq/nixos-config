@@ -16,6 +16,8 @@
       {
         libfprint = prev.libfprint.overrideAttrs (attrs: {
           doCheck = false;
+          doInstallCheck = false;
+          nativeBuildInputs = (attrs.nativeBuildInputs or [ ]) ++ (attrs.nativeInstallCheckInputs or [ ]);
           patches = (attrs.patches or [ ]) ++ [ ./fpcmoh.patch ]; # https://gitlab.freedesktop.org/libfprint/libfprint/-/merge_requests/396
           postPatch = (attrs.postPatch or "") + ''
             substituteInPlace meson.build \

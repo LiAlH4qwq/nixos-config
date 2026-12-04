@@ -100,7 +100,7 @@ in
       inputs.nixpkgs.follows = "nixpkgs";
     };
     crane.url = "github:ipetkov/crane";
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     preservation.url = "github:nix-community/preservation";
     lix = {
@@ -135,8 +135,7 @@ in
     };
     sable = {
       url = "github:SableClient/sable-next";
-      # The web build needs Rust 1.97+, which nixos-26.05 does not provide.
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     vaultix = {
       # Use git+https instead of github: to avoid the GitHub API rate limit.
@@ -156,7 +155,7 @@ in
       };
     };
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     noctalia = {
@@ -174,8 +173,7 @@ in
     umbriel = {
       url = "git+https://github.com/noctalia-dev/umbriel";
       inputs = {
-        # Error when follow stable.
-        nixpkgs.follows = "nixpkgs-unstable";
+        nixpkgs.follows = "nixpkgs";
         xdg-desktop-portal-umbriel.follows = "xdg-desktop-portal-umbriel";
       };
     };
@@ -184,7 +182,7 @@ in
       inputs.nixpkgs.follows = "nixpkgs";
     };
     github-actions-nix = {
-      url = "https://flakehub.com/f/synapdeck/github-actions-nix/0.2.0";
+      url = "https://flakehub.com/f/synapdeck/github-actions-nix/*";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         flake-parts.follows = "flake-parts";
@@ -193,8 +191,7 @@ in
     zen = {
       url = "github:0xc000022070/zen-browser-flake";
       inputs = {
-        # Error when follows stable.
-        nixpkgs.follows = "nixpkgs-unstable";
+        nixpkgs.follows = "nixpkgs";
         home-manager.follows = "home-manager";
       };
     };
@@ -223,7 +220,7 @@ in
       };
     };
     agl = {
-      url = "github:ezKEa/aagl-gtk-on-nix/release-26.05";
+      url = "github:ezKEa/aagl-gtk-on-nix/release-26.11";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         rust-overlay.follows = "rust-overlay";
@@ -231,7 +228,7 @@ in
       };
     };
     lanzaboote = {
-      url = "github:nix-community/lanzaboote/v1.1.0";
+      url = "github:nix-community/lanzaboote";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         crane.follows = "crane";
@@ -252,7 +249,7 @@ in
       };
     };
     nix-on-droid = {
-      url = "github:nix-community/nix-on-droid/release-24.05";
+      url = "github:nix-community/nix-on-droid";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         # Absolutely `Nixpkgs`.
@@ -280,7 +277,7 @@ in
     opencode-sanitizer = {
       url = "github:lialh4qwq/opencode-sanitizer";
       inputs = {
-        nixpkgs.follows = "nixpkgs-unstable";
+        nixpkgs.follows = "nixpkgs";
         flake-parts.follows = "flake-parts";
         systems.follows = "systems";
       };
