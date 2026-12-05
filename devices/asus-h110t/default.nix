@@ -125,22 +125,66 @@
             fullName = "LiAlH4";
           };
           mail.contactEmailAddress = "lialh4qwq@outlook.com";
+          # Discourse refuses to load default_locale as a regular site setting, so
+          # pin it through discourse.conf (GlobalSetting) instead.
+          backendSettings.default_locale = "zh_CN";
           siteSettings = {
+            basic.enable_user_tips = true;
+            branding = {
+              logo = "";
+              logo_small = "";
+            };
+            chat.chat_channel_retention_days = 0;
+            discourse_reactions.discourse_reactions_allow_any_emoji = true;
             email = {
               disable_digest_emails = true;
               disable_emails = "no";
               email_time_window_mins = 2000000000;
               personal_email_time_window_seconds = 2000000000;
             };
-            login.must_approve_users = true;
+            files = {
+              authorized_extensions = "jpg|jpeg|png|gif|heic|heif|webp|avif|svg|jxl|mov|mp4|webm|m4v|3gp|ogv|avi|mpeg|mp3|ogg|m4a|wav|aac|flac|txt|pdf|doc|docx|csv";
+              default_avatars = "https://i.pximg.net/img-original/img/2011/11/06/03/12/38/22876424_p0.jpg";
+              max_attachment_size_kb = 131072;
+            };
+            login = {
+              allow_passkeys_for_2fa = true;
+              enable_discourse_id = true;
+              enable_local_logins = true;
+              # Disable passwordless one-click email login.
+              enable_local_logins_via_email = false;
+              must_approve_users = true;
+            };
+            navigation.default_navigation_menu_categories = "4|5|2|3";
+            posting = {
+              body_min_entropy = 1;
+              emoji_set = "twemoji";
+              min_first_post_length = 1;
+              min_personal_message_post_length = 1;
+              min_personal_message_title_length = 1;
+              min_post_length = 1;
+              min_topic_title_length = 1;
+              title_min_entropy = 1;
+            };
             required = {
+              short_site_description = "Project Relight TransF 社区";
+              site_description = "Project ReLight 是一个女性倾向跨性别者社区";
               title = "Project ReLight";
-              site_description = "Project ReLight 社区论坛";
+            };
+            uncategorized = {
+              default_composer_category = "4";
+              enable_site_owner_onboarding = false;
             };
             user_preferences = {
               default_email_digest_frequency = 0;
               default_email_level = 2;
               default_email_messages_level = 2;
+            };
+            users = {
+              enable_user_status = true;
+              full_name_requirement = "optional_at_signup";
+              min_username_length = 1;
+              unicode_usernames = true;
             };
           };
         };
