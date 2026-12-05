@@ -142,22 +142,22 @@ in
         opencodeConfig = pkgs.writeText "soulsteads-messaging-opencode.json" (
           builtins.toJSON {
             "$schema" = "https://opencode.ai/config.json";
-            autoupdate = false;
+            update = "disable";
             model = cfg.opencode.model;
-            provider = {
-              deepseek.blacklist = [ "deepseek-v4-pro" ];
+            providers = {
+              deepseek.models."deepseek-v4-pro".disabled = true;
               command-code = {
-                npm = "@ai-sdk/openai-compatible";
+                package = "aisdk:@ai-sdk/openai-compatible";
                 name = "Command Code";
-                options.baseURL = "https://api.commandcode.ai/provider/v1";
+                settings.baseURL = "https://api.commandcode.ai/provider/v1";
                 models."deepseek/deepseek-v4.1-flash" = {
                   name = "DeepSeek V4.1 Flash (Command Code)";
-                  reasoning = true;
                   limit = {
                     context = 1000000;
                     output = 65536;
                   };
-                  modalities = {
+                  capabilities = {
+                    reasoning.supported = true;
                     input = [
                       "text"
                       "image"
@@ -167,8 +167,10 @@ in
                   cost = {
                     input = 0.15;
                     output = 0.6;
-                    cache_read = 0.003;
-                    cache_write = 0;
+                    cache = {
+                      read = 0.003;
+                      write = 0;
+                    };
                   };
                 };
               };

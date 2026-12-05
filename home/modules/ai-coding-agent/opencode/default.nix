@@ -17,24 +17,22 @@
           enableMcpIntegration = true;
           skills.nushell = "${pkgs.nushell-skill}/share/nushell-skill/skills/nushell";
           settings = {
-            autoupdate = false;
+            update = "disable";
             model = "command-code/deepseek/deepseek-v4.1-flash";
-            provider = {
-              deepseek = {
-                blacklist = [ "deepseek-v4-pro" ];
-              };
+            providers = {
+              deepseek.models."deepseek-v4-pro".disabled = true;
               command-code = {
-                npm = "@ai-sdk/openai-compatible";
+                package = "aisdk:@ai-sdk/openai-compatible";
                 name = "Command Code";
-                options.baseURL = "https://api.commandcode.ai/provider/v1";
+                settings.baseURL = "https://api.commandcode.ai/provider/v1";
                 models."deepseek/deepseek-v4.1-flash" = {
                   name = "DeepSeek V4.1 Flash (Command Code)";
-                  reasoning = true;
                   limit = {
                     context = 1000000;
                     output = 65536;
                   };
-                  modalities = {
+                  capabilities = {
+                    reasoning.supported = true;
                     input = [
                       "text"
                       "image"
@@ -44,13 +42,15 @@
                   cost = {
                     input = 0.15;
                     output = 0.6;
-                    cache_read = 0.003;
-                    cache_write = 0;
+                    cache = {
+                      read = 0.003;
+                      write = 0;
+                    };
                   };
                 };
               };
             };
-            permission =
+            permissions =
               let
                 roDirs = [
                   "/etc/*"
@@ -62,11 +62,11 @@
                   "/sys/*"
                   "/tmp/*"
                 ];
+                mkRules =
+                  action: effect: dirs:
+                  map (resource: { inherit action resource effect; }) dirs;
               in
-              {
-                external_directory = (roDirs ++ rwDirs) |> lib.flip lib.genAttrs (_: "allow");
-                edit = roDirs |> lib.flip lib.genAttrs (_: "deny");
-              };
+              mkRules "external_directory" "allow" (roDirs ++ rwDirs) ++ mkRules "edit" "deny" roDirs;
           };
         };
         mcp = {
@@ -98,13 +98,10 @@
           withOpdir = x: ".local/share/opencode/${x}";
         in
         {
-          directories = map withOpdir [
-            "storage"
-            "snapshot"
-          ];
+          directories = map withOpdir [ "snapshot" ];
           files = map withOpdir [
-            "opencode-stable.db"
-            "opencode-stable.db-wal"
+            "opencode.db"
+            "opencode.db-wal"
           ];
         };
     };
