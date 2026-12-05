@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  pkgs,
   ...
 }:
 {
@@ -36,20 +35,6 @@
         enable = true;
         settings.address = lib.mkDefault "127.0.0.1";
       };
-
-      systemd.services.misskey.preStart = lib.mkAfter (
-        lib.concatStringsSep "\n" (
-          lib.optional (service.database.passwordFile != null) ''
-            ${pkgs.replace-secret}/bin/replace-secret '@DATABASE_PASSWORD@' ${lib.escapeShellArg service.database.passwordFile} /run/misskey/default.json
-          ''
-          ++ lib.optional (service.redis.passwordFile != null) ''
-            ${pkgs.replace-secret}/bin/replace-secret '@REDIS_PASSWORD@' ${lib.escapeShellArg service.redis.passwordFile} /run/misskey/default.json
-          ''
-          ++ lib.optional (service.meilisearch.keyFile != null) ''
-            ${pkgs.replace-secret}/bin/replace-secret '@MEILISEARCH_KEY@' ${lib.escapeShellArg service.meilisearch.keyFile} /run/misskey/default.json
-          ''
-        )
-      );
 
       liuxu.nixos.caddy = {
         enable = true;

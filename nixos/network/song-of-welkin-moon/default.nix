@@ -92,6 +92,36 @@
             after = [ "sing-box.service" ];
           }
         ) config.liuxu.nixos.cloudflared.tunnels)
+        {
+          # Keep sing-box bootable when the subscription is unreachable and
+          # no hoyofall fragment was produced.
+          hoyofall-inject-singbox.postStart = lib.mkAfter (
+            let
+              fallback = builtins.toJSON {
+                outbounds = [
+                  {
+                    type = "direct";
+                    tag = "default";
+                  }
+                  {
+                    type = "direct";
+                    tag = "ai-not-cn";
+                  }
+                  {
+                    type = "direct";
+                    tag = "github";
+                  }
+                ];
+              };
+            in
+            ''
+              if ! [ -e /run/sing-box/zz-hoyofall.json ]; then
+                printf '%s\n' ${lib.escapeShellArg fallback} > /run/sing-box/zz-hoyofall.json
+                chmod 644 /run/sing-box/zz-hoyofall.json
+              fi
+            ''
+          );
+        }
       ];
     };
   };

@@ -308,11 +308,14 @@
     settings.env = "production";
   };
 
-  systemd.services.misskey.preStart = lib.mkAfter ''
-    for f in /run/misskey/default.yml /run/misskey/default.json; do
-      ${pkgs.replace-secret}/bin/replace-secret '@SETUP_PASSWORD@' ${
-        config.vaultix.secrets."misskey/setupPassword".path
-      } "$f"
-    done
-  '';
+  systemd.services.misskey.serviceConfig.ExecStartPre = lib.mkAfter [
+    (pkgs.writeShellScript "misskey-setup-password" ''
+      for f in /run/misskey/default.yml /run/misskey/default.json; do
+        [ -f "$f" ] || continue
+        ${lib.getExe pkgs.replace-secret} '@SETUP_PASSWORD@' ${
+          lib.escapeShellArg config.vaultix.secrets."misskey/setupPassword".path
+        } "$f"
+      done
+    '')
+  ];
 }
