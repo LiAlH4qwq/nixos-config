@@ -70,6 +70,7 @@ _: {
       {
         user = [
           "continuwuity"
+          "discourse"
           "misskey"
         ];
         outbound = "vps-anytls";

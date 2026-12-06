@@ -1,0 +1,9 @@
+// The forum only sends essential account mail (verification, password reset),
+// and the backend forces every user option to "never". Hide the email
+// preference tab and its controls so they are not presented as editable.
+.user-nav__preferences-emails,
+.pref-email-settings,
+.pref-activity-summary,
+.pref-mailing-list-mode {
+  display: none;
+}

@@ -41,6 +41,7 @@
       btop-theme-rose-pine-dawn = config.packages.btop-theme-rose-pine-dawn;
       dangling-checker = config.packages.dangling-checker;
       disable-dwt-in-hsr = config.packages.disable-dwt-in-hsr;
+      discourse-liuxu = config.packages.discourse-liuxu;
       hyprland = prev.hyprland.overrideAttrs (old: {
         cmakeFlags =
           (builtins.filter (f: !(final.lib.hasPrefix "-DNO_UWSM=" f)) (old.cmakeFlags or [ ]))

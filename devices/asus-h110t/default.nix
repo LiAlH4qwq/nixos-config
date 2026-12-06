@@ -116,6 +116,7 @@
         };
       };
       discourse = {
+        defaultAvatar = ../../assets/Transparent_Akkarin_Transparentized.png;
         enable = true;
         service = {
           hostname = "relight.lialh4.cyou";
@@ -139,12 +140,10 @@
             email = {
               disable_digest_emails = true;
               disable_emails = "no";
-              email_time_window_mins = 2000000000;
-              personal_email_time_window_seconds = 2000000000;
             };
             files = {
               authorized_extensions = "jpg|jpeg|png|gif|heic|heif|webp|avif|svg|jxl|mov|mp4|webm|m4v|3gp|ogv|avi|mpeg|mp3|ogg|m4a|wav|aac|flac|txt|pdf|doc|docx|csv";
-              default_avatars = "https://i.pximg.net/img-original/img/2011/11/06/03/12/38/22876424_p0.jpg";
+              automatically_download_gravatars = false;
               max_attachment_size_kb = 131072;
             };
             login = {
@@ -179,6 +178,7 @@
               default_email_digest_frequency = 0;
               default_email_level = 2;
               default_email_messages_level = 2;
+              disable_mailing_list_mode = true;
             };
             users = {
               enable_user_status = true;
@@ -190,7 +190,9 @@
         };
         smtp = {
           serverAddress = "smtp.resend.com";
-          port = 587;
+          # The anytls VPS blocks outbound 587 and 465, so use Resend's
+          # equivalent STARTTLS port on 2587.
+          port = 2587;
           username = "resend";
           passwordFile = config.vaultix.secrets."discourse/smtpPassword".path;
           fromAddress = "noreply@relight.lialh4.cyou";

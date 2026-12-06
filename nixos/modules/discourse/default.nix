@@ -1,4 +1,9 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 {
   imports = [
     (lib.mkAliasOptionModule
@@ -22,6 +27,14 @@
         desc = lib.liuxu.mkOsDesc;
       in
       {
+        defaultAvatar = lib.mkOption {
+          type = lib.types.nullOr lib.types.path;
+          default = null;
+          description = desc ''
+            Default avatar image uploaded and used for users without an avatar.
+            `null` leaves the current default avatars untouched.
+          '';
+        };
         nginxPort = lib.mkOption {
           type = lib.types.port;
           default = 8080;
@@ -114,6 +127,7 @@
           sslCertificate = null;
           sslCertificateKey = null;
           database.ignorePostgresqlVersion = true;
+          plugins = [ pkgs.discourse-liuxu ];
           backendSettings.redis_port = cfg.redisPort;
           secretKeyBaseFile = config.vaultix.secrets."discourse/secretKeyBase".path;
           admin.passwordFile = config.vaultix.secrets."discourse/adminPassword".path;
@@ -184,10 +198,22 @@
         systemd.services.discourse = {
           after = [ "vaultix-activate.service" ];
           requires = [ "vaultix-activate.service" ];
+          preStart = lib.mkAfter (
+            let
+              avatarEnv = lib.optionalString (cfg.defaultAvatar != null) ''
+                export LIUXU_DEFAULT_AVATAR_PATH=${lib.escapeShellArg (toString cfg.defaultAvatar)}
+              '';
+            in
+            ''
+              ${avatarEnv}
+              discourse-rake liuxu:setup
+            ''
+          );
           restartTriggers = [
             config.vaultix.secrets."discourse/secretKeyBase".file
             config.vaultix.secrets."discourse/adminPassword".file
-          ];
+          ]
+          ++ lib.optional (cfg.defaultAvatar != null) cfg.defaultAvatar;
         };
       };
   };
