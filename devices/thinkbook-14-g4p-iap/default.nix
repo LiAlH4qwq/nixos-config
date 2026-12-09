@@ -60,7 +60,7 @@
         "nvme-WD_Blue_SN5000_1TB_251308802891"
       ];
       vaultix = {
-        hostPubkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ0MgEBFCBkrbZIi9JLRWGN17846odM3KMj+21eko4RK";
+        hostPubkey = ./vaultix-host.pub;
         localMachine = {
           beforeUserborn = [ "users/lialh4/hashedPassword" ];
           secrets = {

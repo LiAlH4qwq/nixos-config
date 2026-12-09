@@ -25,6 +25,12 @@
         password = {
           _secret = config.vaultix.secrets."anytls/password".path;
         };
+        # AnyTLS itself is TCP-only, and its default idle timeout is 30s.
+        # cloudflared's tunnel connections are long-lived and mostly idle,
+        # so keep four sessions open instead of letting the relay close them.
+        idle_session_check_interval = "10s";
+        idle_session_timeout = "10m";
+        min_idle_session = 4;
         tls = {
           enabled = true;
           server_name = "speedtest.lialh4.cyou";

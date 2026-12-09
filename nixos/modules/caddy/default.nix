@@ -1,4 +1,9 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 {
   here = {
     switch.generate = true;
@@ -56,9 +61,44 @@
     apply =
       let
         cfg = config.liuxu.nixos.caddy;
-        certTarget = "tlsCerts/lialh4.cyou.pem";
-        certFile = "/etc/${certTarget}";
-        keyFile = config.vaultix.secrets."tlsCert/keys/lialh4.cyou.pem.key".path;
+        certDir = "/persist/var/lib/lego-caddy";
+        certName = "lialh4.cyou";
+        certFile = "${certDir}/certificates/${certName}.crt";
+        keyFile = "${certDir}/certificates/${certName}.key";
+        domains = lib.unique (
+          [ certName ]
+          ++ lib.concatMap (vhost: [ vhost.hostName ] ++ vhost.serverAliases) (
+            lib.attrValues cfg.virtualHosts
+          )
+        );
+        domainArgs = lib.concatMapStringsSep " " (d: "--domains ${lib.escapeShellArg d}") domains;
+        caddyGroup = config.services.caddy.group;
+        deploy = pkgs.writeShellScript "lego-caddy-deploy" ''
+          ${pkgs.coreutils}/bin/chgrp ${caddyGroup} ${keyFile}
+          ${pkgs.coreutils}/bin/chmod 640 ${keyFile}
+          ${pkgs.coreutils}/bin/chmod 644 ${certFile}
+          ${pkgs.systemd}/bin/systemctl is-active --quiet caddy && ${pkgs.systemd}/bin/systemctl reload --no-block caddy || true
+        '';
+        legoService = remainAfterExit: {
+          description = "Let's Encrypt certificate for ${certName}";
+          after = [
+            "network-online.target"
+            "vaultix-activate.service"
+          ];
+          wants = [ "network-online.target" ];
+          requires = [ "vaultix-activate.service" ];
+          path = [
+            pkgs.coreutils
+            pkgs.systemd
+          ];
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = remainAfterExit;
+            EnvironmentFile = config.vaultix.templates."caddy/cloudflare".path;
+            ExecStart = "${pkgs.lego}/bin/lego run --accept-tos --path ${certDir} --cert.name ${certName} --email lialh4qwq@outlook.com --dns cloudflare --dns.propagation.disable-ans --dns.propagation.disable-rns ${domainArgs}";
+            ExecStartPost = "${deploy}";
+          };
+        };
       in
       {
         services.caddy = {
@@ -73,34 +113,33 @@
             '';
           }) cfg.virtualHosts;
         };
-        environment.etc.lialh4-cyou-pem = {
-          target = certTarget;
-          text = ''
-            -----BEGIN CERTIFICATE-----
-            MIIDIjCCAsigAwIBAgIUHVUPrBsKG28q2ZCRhf5fZKGmyYowCgYIKoZIzj0EAwIw
-            gY8xCzAJBgNVBAYTAlVTMRMwEQYDVQQIEwpDYWxpZm9ybmlhMRYwFAYDVQQHEw1T
-            YW4gRnJhbmNpc2NvMRkwFwYDVQQKExBDbG91ZEZsYXJlLCBJbmMuMTgwNgYDVQQL
-            Ey9DbG91ZEZsYXJlIE9yaWdpbiBTU0wgRUNDIENlcnRpZmljYXRlIEF1dGhvcml0
-            eTAeFw0yNjA5MTEwMDQ3MDBaFw00MTA5MDcwMDQ3MDBaMGIxGTAXBgNVBAoTEENs
-            b3VkRmxhcmUsIEluYy4xHTAbBgNVBAsTFENsb3VkRmxhcmUgT3JpZ2luIENBMSYw
-            JAYDVQQDEx1DbG91ZEZsYXJlIE9yaWdpbiBDZXJ0aWZpY2F0ZTBZMBMGByqGSM49
-            AgEGCCqGSM49AwEHA0IABNcE/UOHGX+S4YxOgCHP9xpnfr+y76zh5Ak02B/LXriK
-            FQnQJYcHUreAVo2XyCZKj8Od0AL8MEfOAChSaxv8vXGjggEsMIIBKDAOBgNVHQ8B
-            Af8EBAMCBaAwHQYDVR0lBBYwFAYIKwYBBQUHAwIGCCsGAQUFBwMBMAwGA1UdEwEB
-            /wQCMAAwHQYDVR0OBBYEFGn+XyNNC7deox+uIjyvko8gfh1KMB8GA1UdIwQYMBaA
-            FIUwXTsqcNTt1ZJnB/3rObQaDjinMEQGCCsGAQUFBwEBBDgwNjA0BggrBgEFBQcw
-            AYYoaHR0cDovL29jc3AuY2xvdWRmbGFyZS5jb20vb3JpZ2luX2VjY19jYTAlBgNV
-            HREEHjAcgg0qLmxpYWxoNC5jeW91ggtsaWFsaDQuY3lvdTA8BgNVHR8ENTAzMDGg
-            L6AthitodHRwOi8vY3JsLmNsb3VkZmxhcmUuY29tL29yaWdpbl9lY2NfY2EuY3Js
-            MAoGCCqGSM49BAMCA0gAMEUCIQCIyfTbUY/RZsqBV9eDybYuUScM2p8nb/L/fJkG
-            J80bmgIgazY1o2XYMf/GYw4p6XiMV8Fx5dxahuS+z5h4P8jiXxI=
-            -----END CERTIFICATE-----
-          '';
+
+        systemd.services = {
+          lego-cert = legoService true;
+          lego-renew = legoService false;
+          caddy = {
+            after = [ "lego-cert.service" ];
+            wants = [ "lego-cert.service" ];
+          };
         };
-        vaultix.secrets."tlsCert/keys/lialh4.cyou.pem.key" = {
-          owner = config.users.users.caddy.name;
-          group = config.users.users.caddy.group;
+
+        systemd.timers.lego-renew = {
+          wantedBy = [ "timers.target" ];
+          timerConfig = {
+            OnCalendar = "daily";
+            Persistent = true;
+            RandomizedDelaySec = "1h";
+          };
         };
+
+        systemd.tmpfiles.rules = [
+          "d ${certDir} 0755 root root -"
+          "d ${certDir}/certificates 0755 root root -"
+        ];
+
+        vaultix.templates."caddy/cloudflare".content = "CF_DNS_API_TOKEN=${
+          config.vaultix.placeholder."cloudflare-ddns/apiToken"
+        }\n";
       };
   };
 }

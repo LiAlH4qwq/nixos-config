@@ -79,6 +79,10 @@
             after = [ "vaultix-activate.service" ];
           in
           {
+            sing-box = {
+              inherit after;
+              requires = after;
+            };
             hoyofall = {
               inherit after;
               requires = after;

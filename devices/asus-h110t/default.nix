@@ -59,6 +59,9 @@
         tunnels = {
           a00f657a-254c-496a-bc41-6cb0d6ec4535 = {
             default = "http_status:404";
+            # sing-box's AnyTLS carries TCP only, so QUIC cannot cross the
+            # VPS relay. Keep the tunnel on HTTP/2 and keep sessions alive.
+            protocol = "http2";
             credentialsFile = config.vaultix.templates."cloudflared/tunnels/LiAlH4-Server/credentials".path;
             ingress = {
               "hsr.lialh4.cyou" = "ssh://localhost:22";
@@ -286,7 +289,7 @@
         14159
       ];
       vaultix = {
-        hostPubkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEHgPw52HnxnsDNsnUxOLdMxfMiRdF7T0zbqO6dlBFgZ";
+        hostPubkey = ./vaultix-host.pub;
         localMachine = {
           beforeUserborn = [ "users/lialh4/hashedPassword" ];
           secrets = {

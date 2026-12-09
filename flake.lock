@@ -267,14 +267,17 @@
     "lix": {
       "flake": false,
       "locked": {
-        "lastModified": 1796137678,
-        "narHash": "sha256-ygO+NNgDeafKrdfR9ONvYI60gMzwyKR3m+JhKa2TUpE=",
-        "type": "tarball",
-        "url": "https://git.lix.systems/lix-project/lix/archive/main.tar.gz"
+        "lastModified": 1796729466,
+        "narHash": "sha256-9LNqiqrR/PP4wYLZi64i/1V8pg9MV8lT0Z2cpRBLgas=",
+        "ref": "refs/heads/main",
+        "rev": "c958d3cca954ceb58c9023ae4a0bda1a25548f71",
+        "revCount": 19719,
+        "type": "git",
+        "url": "https://git.lix.systems/lix-project/lix"
       },
       "original": {
-        "type": "tarball",
-        "url": "https://git.lix.systems/lix-project/lix/archive/main.tar.gz"
+        "type": "git",
+        "url": "https://git.lix.systems/lix-project/lix"
       }
     },
     "lix-module": {
@@ -293,13 +296,15 @@
       "locked": {
         "lastModified": 1791014283,
         "narHash": "sha256-7KBL8PF28zweSpAAb62Dxo1oznqGUiXLu4807aAFw4s=",
+        "ref": "refs/heads/main",
         "rev": "9311ca94aac0ff3378ab4eea887284d11de94158",
-        "type": "tarball",
-        "url": "https://git.lix.systems/api/v1/repos/lix-project/nixos-module/archive/9311ca94aac0ff3378ab4eea887284d11de94158.tar.gz?rev=9311ca94aac0ff3378ab4eea887284d11de94158"
+        "revCount": 189,
+        "type": "git",
+        "url": "https://git.lix.systems/lix-project/nixos-module"
       },
       "original": {
-        "type": "tarball",
-        "url": "https://git.lix.systems/lix-project/nixos-module/archive/main.tar.gz"
+        "type": "git",
+        "url": "https://git.lix.systems/lix-project/nixos-module"
       }
     },
     "nix-kdl": {
@@ -793,15 +798,15 @@
         ]
       },
       "locked": {
-        "lastModified": 1793623395,
-        "narHash": "sha256-BRXVHllfAnqnzjihNsR16o+w+SiCy/nTyvnzdNYQZwc=",
-        "ref": "refs/heads/main",
-        "rev": "51582d8c18de03be6365066607241b9235e35367",
-        "revCount": 263,
+        "lastModified": 1796307011,
+        "narHash": "sha256-42ce+GluqTQOW7sAwItzaxfUh4yaq85yHiJONzKIcx0=",
+        "rev": "8dd0c665f2c5ad63da03c546912a16a32eedf713",
+        "revCount": 281,
         "type": "git",
         "url": "https://github.com/milieuim/vaultix"
       },
       "original": {
+        "rev": "8dd0c665f2c5ad63da03c546912a16a32eedf713",
         "type": "git",
         "url": "https://github.com/milieuim/vaultix"
       }

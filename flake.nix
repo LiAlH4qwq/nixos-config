@@ -83,9 +83,12 @@ in
             identity = "/home/lialh4/.config/vaultix/identity.txt";
             cache = "./secrets/cache";
             defaultSecretDirectory = "./secrets";
-            # The admin age recipient derived from the user's primary SSH key,
-            # kept as a backup recipient for every secret.
-            extraRecipients = [ "age13h6k5sxuzcw6wrc6wj804f24mzq9qu03swhu555zuz7vqeweuswsceq8qs" ];
+            # Post-quantum backup recipient for every secret. age refuses to mix
+            # post-quantum and classic recipients in one file, so this must stay
+            # post-quantum together with the identity.
+            extraRecipients = [
+              "age1pq12c36vh29hsz6x5cj4jhw9jfufhjuqqgs8xxjxa22w56hzw90lcmuc2nm2avh0q98xfuzlczp8yan9gqsfsdqgndf5j5qm0pyglc4wpw68slhcqj65um0jqnqpxsq4a8u82mesuk2dgav6dqhrrpfxtsh8net5aw2ns8qu92lyauh2g9350sdksyx9ps393ccqrsv2ck5y88xxg2qxdayqs6kkvu5jka54utt8j3uwgfdsym6h9fjv8hrcl6x2yzhf92kmstelpq8kaar04qtsgnjpnz5gyadcfy3d6wjg4j4jjt5fq8z97xdxyn4c658ejekhzmyxpt5339ar8auqavx35mq894rm274fjaqfgfvhvl4r7kew6mrupjs6wvk5zwvl9z5yh2wrxtwh3k5dxy8hzdps5d6xhasyfwlzsxyzq6uwfuul25yk3hsvxspxvtwyfdn47y66yf9ymkh037gyfnl07eej5ntn3ytztl0gevleqr24gdet8vks7944qr6v2e2k4wkw59pw7tmgrx3kawzq6t8zjnsfqwwvkfrwfqmjv0c9qan6a0jxun78r5xchsesqarpza4nxzz8emsyekpvm8vwyaswg6d64mpufu7uhsqqrvfv5qkwn5xdvgxu8yga35uds6fjk8vgqnhv3kt44nwsk9rq4fkpe3skevyx95enduhdjgkk0d9f0kqsfs3afd5ccyfkpzpg84v20cqjzmnyc426jfggf2j36csyy3257ftxxg72fuh62athasp8nmskpx94gs03furr6ft405twt9v0dmjjyda2n9a3u4v0j6mj4masjk47z9ct72l4xmu7kc9x89x8vnxu4nsw8yw9fscu0rnr8lvgtldsxvekyfga77g6rrnscawsz9ym2uns4gw8g4pdxmr4ddfv44yzxllqg6axyak3rjusnr04dkc7drc7edr58kxxg56qswzy7ym6cfgqdkrj0a6n8lq4qfvdfu0gzpkwqmcwaxfkn0x52yr9gus7cc6hdjrl9tqgrezsav259lk79putr9z6m345kxhxcn523syz44jy7nnnnfq540c0wajejv4rwsnc4ygt3cgpf0h5ep5cmf3fdn8pgs22tpxtrjv0nerzuw02tx8qg9d3xasv9a50gw0s79d2a8n456arz4fwka60a5dc0t2u54zfvszw0cv25mv0utzqume8x7ecsds8pn8te4enrg8fv709zzsxephz9yp5adpply5wstd9fhc4cwpda7pu5485llzx0adcy9drsu0d85terlpk8e5dnxzh2x7jfcggymzrzwjq5lj2tx5z4vrqqu5pz6242cnc37e39xlgr8unqsw3pz5tz7cjw4ev66w0fysn4z373f47kcvyxn35v0a93s7xl9y5x6zxpuxgst74phx9ffjdnp08r5ghuqxz9e488ha4fc3fuqkul9pm0mpqtv4v5n9ts2xf8ysmc39pvqhnjxg49nw3dlmty4wkqy2923qy9s2nt84qpv88wfdmg9gfpzyk2xx2hnuw4pzg7f9fpp2kll658uzc968kdag8k3qlz5kz5ezwnsdcly9nxkf3wnxxfsv37t2yyc6xvne3z0drpzkev2sql73x8v9cznvq9mqgmptrpkysl3tpay7rjvzvjttrzz582ntvv66y6hszfxz0qtyl5kd8n263wf3cv0eqv4vug42wjspdfysnxy4e4fenfz8zuxckea5xnunurpts0deyz9sk3v4lqpr83rs4zt85dtsh8p52fekjj6p7kmqk95schv34q2kh92m4lzmucrx8pqxzm5z2yq4488du4cq0uz3s8chh2j3weffcfyg0y476cnls36tty7027402s950jpcqe6geulp56sjf3z77uautpl6hywsxxl5a69twmzs2c0q8atedunklys4"
+            ];
           };
         };
         debug = true;
@@ -104,11 +107,14 @@ in
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     preservation.url = "github:nix-community/preservation";
     lix = {
-      url = "https://git.lix.systems/lix-project/lix/archive/main.tar.gz";
+      # Use a git input rather than `main.tar.gz`. A tarball URL carries no
+      # revision, so an upstream commit changes the archive while the lock
+      # keeps the old narHash, and every evaluation then fails.
+      url = "git+https://git.lix.systems/lix-project/lix";
       flake = false;
     };
     lix-module = {
-      url = "https://git.lix.systems/lix-project/nixos-module/archive/main.tar.gz";
+      url = "git+https://git.lix.systems/lix-project/nixos-module";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         lix.follows = "lix";
@@ -138,8 +144,10 @@ in
       inputs.nixpkgs.follows = "nixpkgs";
     };
     vaultix = {
-      # Use git+https instead of github: to avoid the GitHub API rate limit.
-      url = "git+https://github.com/milieuim/vaultix";
+      # Pinned to PR #71 ("feat: support post-quantum age key") because age
+      # 0.13 support is not on `main` yet. Revert to the plain
+      # `git+https://github.com/milieuim/vaultix` URL once it merges.
+      url = "git+https://github.com/milieuim/vaultix?rev=8dd0c665f2c5ad63da03c546912a16a32eedf713";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         crane.follows = "crane";
