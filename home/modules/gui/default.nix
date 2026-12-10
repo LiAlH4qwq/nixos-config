@@ -40,6 +40,7 @@
           gnome-calculator # calc.exe
           clementine # Music player
           clapper # Video player
+          loupe # Image viewer
           valuta # Currency converter
           wev # Input inspect
           telegram-desktop # Telegram
