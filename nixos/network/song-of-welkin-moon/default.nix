@@ -24,6 +24,7 @@
           singboxIntegration.enable = true;
           settings = {
             subscriptions.default = {
+              intervalSeconds = 6 * 60 * 60;
               userAgent = "clash.meta/v1.19.0";
               urlEnv = "DEFAULT_URL";
             };
