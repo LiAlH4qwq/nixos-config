@@ -150,6 +150,44 @@ To inspect evaluated config across hosts, prefer `nix eval` on specific options;
 `config.system.build.toplevel.drvPath` triggers IFD (`references.nix`) and may fail in the
 sandbox even when the config is valid.
 
+## Deployment
+
+Deploy with **`nh`**, never `nixos-rebuild`. `nixos-rebuild` is deliberately
+removed from every host (`nixos/nt/python-less` sets
+`system.tools.nixos-rebuild.enable = false`): the implementation shipped by
+nixpkgs is Python-based and has been replaced by `nh`
+(`nixos/nix/nixos/nh`, `programs.nh`). Do not suggest or script
+`nixos-rebuild` anywhere.
+
+```sh
+# Local machine: build locally, copy the closure and activate on a remote host.
+nh os switch --hostname LiAlH4-Server --target-host root@lialh4-server .
+
+# The current host itself.
+nh os switch --hostname LiAlH4-Laptop .
+
+# Build on the target instead of locally.
+nh os switch --hostname LiAlH4-Server --target-host root@lialh4-server --build-host root@lialh4-server .
+```
+
+`nh` rejects an IPv6 literal in `--target-host` (`Invalid hostname`), so reach
+the host through a `~/.ssh/config` alias, e.g.:
+
+```
+Host lialh4-server
+  HostName fd00::10
+```
+
+The flake installable is the repository root (`.`) and is read through
+`git+file`, so **changes must be committed** (or at least staged) before
+deploying — untracked files are invisible to the evaluation. `--hostname`
+selects `nixosConfigurations.<name>`; `--target-host` only adds the SSH
+copy/activate step, so a dry run (`--dry`) still shows the full build plan.
+If activation reports an unrelated unit as failed (e.g. a flapping service),
+`switch-to-configuration` exits non-zero and the generation is not added to the
+bootloader; re-run the switch, or pass `--continue-on-activation-failure` when
+the failure is known to be unrelated.
+
 ## Style rules (enforced)
 
 - Format with `nixfmt` (rfc style) via `nix fmt`.

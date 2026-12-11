@@ -120,6 +120,47 @@
       };
       discourse = {
         defaultAvatar = ../../assets/Transparent_Akkarin_Transparentized.png;
+        emoji = {
+          enable = true;
+          groups = {
+            hutao = {
+              label = "貓貓胡桃";
+              source = ../../assets/emoji/hutao;
+            };
+            miku16 = {
+              label = "初音未来16周年";
+              source = ../../assets/emoji/miku16;
+            };
+            miku2020 = {
+              label = "初音未来2020";
+              source = ../../assets/emoji/miku2020;
+            };
+            miku2021 = {
+              label = "初音未来2021";
+              source = ../../assets/emoji/miku2021;
+            };
+            miku2022 = {
+              label = "初音未来2022";
+              source = ../../assets/emoji/miku2022;
+            };
+            miku2024 = {
+              label = "初音未来2024";
+              source = ../../assets/emoji/miku2024;
+            };
+            tuanzi = {
+              label = "喵喵团子";
+              source = ../../assets/emoji/tuanzi;
+            };
+            yannan = {
+              label = "厌男";
+              source = ../../assets/emoji/yannan;
+            };
+            yuexinmiao = {
+              label = "月薪喵与喵喵";
+              source = ../../assets/emoji/yuexinmiao;
+            };
+          };
+        };
         enable = true;
         service = {
           hostname = "relight.lialh4.cyou";
