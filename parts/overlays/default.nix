@@ -41,6 +41,24 @@
       btop-theme-rose-pine-dawn = config.packages.btop-theme-rose-pine-dawn;
       dangling-checker = config.packages.dangling-checker;
       disable-dwt-in-hsr = config.packages.disable-dwt-in-hsr;
+      # `discourse-assets` bundles every plugin's JS with a hard-coded 120s
+      # MiniRacer timeout; `discourse-ai` exceeds it on this machine, and a
+      # timeout fails the whole system build. The assets and the app derivation
+      # both take their tree from the package's `fetchFromGitHub` argument, so
+      # wrapping that patches both.
+      discourse = prev.discourse.override {
+        fetchFromGitHub =
+          args:
+          if (args.repo or "") != "discourse" then
+            prev.fetchFromGitHub args
+          else
+            prev.runCommandLocal "discourse-src-${args.rev or "patched"}" { } ''
+              cp -r ${prev.fetchFromGitHub args} $out
+              chmod -R u+w $out
+              substituteInPlace $out/lib/plugin/js_manager.rb \
+                --replace-fail "AssetProcessor.timeout = 120_000" "AssetProcessor.timeout = 900_000"
+            '';
+      };
       discourse-liuxu = config.packages.discourse-liuxu;
       hyprland = prev.hyprland.overrideAttrs (old: {
         cmakeFlags =

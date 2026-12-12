@@ -161,22 +161,17 @@ nixpkgs is Python-based and has been replaced by `nh`
 
 ```sh
 # Local machine: build locally, copy the closure and activate on a remote host.
-nh os switch --hostname LiAlH4-Server --target-host root@lialh4-server .
+nh os switch --hostname LiAlH4-Server --target-host 'root@[fd00::10]' .
 
 # The current host itself.
 nh os switch --hostname LiAlH4-Laptop .
 
 # Build on the target instead of locally.
-nh os switch --hostname LiAlH4-Server --target-host root@lialh4-server --build-host root@lialh4-server .
+nh os switch --hostname LiAlH4-Server --target-host 'root@[fd00::10]' --build-host 'root@[fd00::10]' .
 ```
 
-`nh` rejects an IPv6 literal in `--target-host` (`Invalid hostname`), so reach
-the host through a `~/.ssh/config` alias, e.g.:
-
-```
-Host lialh4-server
-  HostName fd00::10
-```
+An IPv6 literal in `--target-host` / `--build-host` must be bracketed
+(`root@[fd00::10]`); a bare address is rejected as `Invalid hostname`.
 
 The flake installable is the repository root (`.`) and is read through
 `git+file`, so **changes must be committed** (or at least staged) before

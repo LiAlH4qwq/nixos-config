@@ -22,6 +22,10 @@ rustPlatform.buildRustPackage {
 
   inherit src;
 
+  # A single failed Matrix sync must not take the bridge down; see the patch
+  # header for the reasoning.
+  patches = [ ./matrix-sync-resilience.patch ];
+
   cargoLock.lockFile = "${src}/Cargo.lock";
 
   buildNoDefaultFeatures = true;

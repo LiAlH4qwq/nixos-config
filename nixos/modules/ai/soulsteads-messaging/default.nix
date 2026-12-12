@@ -319,6 +319,10 @@ in
         systemd.services.soulsteads-messaging = {
           description = "Soulsteads Agent Messaging (Matrix)";
           wantedBy = [ "multi-user.target" ];
+          # A bridge that keeps dying (bad token, unreachable homeserver) must be
+          # retried forever instead of tripping systemd's start rate limit; the
+          # Matrix sync loop itself already survives transient errors.
+          unitConfig.StartLimitIntervalSec = 0;
           wants = [
             "network-online.target"
             "systemd-tmpfiles-setup.service"

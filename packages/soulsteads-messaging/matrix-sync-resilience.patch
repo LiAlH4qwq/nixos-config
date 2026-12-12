@@ -1,0 +1,93 @@
+Keep the Matrix connector alive across transient failures and report the cause.
+
+Upstream treats the first error from `sync_once` (a homeserver restart, a dropped
+Cloudflare tunnel, a TLS hiccup) as fatal: the whole bridge exits and systemd
+restarts it, so every network blip turns into a crash loop and can even fail an
+`nh os switch` activation that happens to overlap it. Log the error, back off and
+resync instead; retry failed auto-joins the same way.
+
+The initial token identity lookup (`whoami`) also runs over the public Cloudflare
+URL. A 5xx/530 there while the tunnel or the homeserver restarts killed the bridge
+before it reached the sync loop at all (visible as
+"cause: Matrix token identity lookup failed (HTTP 530)"), so retry it with backoff
+as well.
+
+`main()` discarded its error, so the journal only ever showed the generic
+"Chat bridge failed" line. Print the anyhow chain so the next failure is
+diagnosable from the journal alone.
+
+--- a/src/connectors/matrix/mod.rs
++++ b/src/connectors/matrix/mod.rs
+@@ -165,7 +165,26 @@
+         explicit
+     };
+     if !token.is_empty() {
+-        let meta = match token_identity(&client, token).await? {
++        // The homeserver is reached through Cloudflare; while its tunnel or the
++        // homeserver restarts the lookup answers 5xx (often 530), which is not
++        // a configuration problem. Retry before giving up.
++        let identity = {
++            let mut attempt = 0;
++            loop {
++                match token_identity(&client, token).await {
++                    Ok(identity) => break identity,
++                    Err(error) if attempt < 30 => {
++                        attempt += 1;
++                        eprintln!(
++                            "Matrix token identity lookup failed: {error}; retrying in 10s ({attempt}/30)"
++                        );
++                        tokio::time::sleep(Duration::from_secs(10)).await;
++                    }
++                    Err(error) => return Err(error),
++                }
++            }
++        };
++        let meta = match identity {
+             Some(identity)
+                 if !explicit.is_empty()
+                     || string(config, "userId").is_empty()
+@@ -824,14 +843,27 @@
+             tokio::select! {
+                 _=shutdown.changed()=>return Ok(()),
+                 result=client.sync_once(SyncSettings::default())=>{
+-                    let response=result?;
++                    let response=match result {
++                        Ok(response)=>response,
++                        Err(error)=>{
++                            // A homeserver restart, a dropped tunnel or any other
++                            // transient transport failure must not kill the bridge.
++                            eprintln!("Matrix sync failed: {error}; retrying in 5s");
++                            tokio::time::sleep(Duration::from_secs(5)).await;
++                            continue;
++                        }
++                    };
+                     if boolean(&policy,"autoJoin"){
+                         for room_id in response.rooms.invited.keys(){
+                             if crate::core::room_allowed(&policy,room_id.as_str()) {
+                                 tokio::select! {
+                                     biased;
+                                     _ = shutdown.changed() => return Ok(()),
+-                                    result = client.join_room_by_id(room_id) => { result?; }
++                                    result = client.join_room_by_id(room_id) => {
++                                        if let Err(error)=result {
++                                            eprintln!("Matrix join failed for {room_id}: {error}");
++                                        }
++                                    }
+                                 }
+                             }
+                         }
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -35,8 +35,11 @@
+ 
+ #[tokio::main]
+ async fn main() {
+-    if let Err(_error) = start().await {
++    if let Err(error) = start().await {
+         eprintln!("Chat bridge failed; verify local configuration and connector availability.");
++        // The generic line above hides the cause; print the whole chain so the
++        // journal says why the bridge gave up.
++        eprintln!("  cause: {error:#}");
+         std::process::exit(1);
+     }
+ }
