@@ -23,6 +23,7 @@
       bluetooth.enable = true;
       brightness.enable = true;
       laptop.enable = true;
+      nix.github-access-token.enable = false;
       pin.enable = false;
       vaultix = {
         # The live environment finds the admin SSH key on removable media.
