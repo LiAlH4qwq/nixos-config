@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
   ...
@@ -15,6 +16,17 @@
           engines =
             let
               flake-icon = "${pkgs.nixos-icons}/share/icons/hicolor/scalable/apps/nix-snowflake.svg";
+              # search.nixos.org only indexes released versions plus
+              # `unstable`. Released channels are named after the nixpkgs
+              # release (e.g. "26.11"); nixpkgs-unstable reports the upcoming
+              # release (e.g. "27.05"), which has no channel until it is
+              # released, so search `unstable` while the system tracks that
+              # cycle.
+              channel =
+                let
+                  release = lib.trivial.release;
+                in
+                if release == inputs.nixpkgs-unstable.lib.trivial.release then "unstable" else release;
             in
             {
               nixos-packages = {
@@ -33,6 +45,7 @@
                   {
                     template = "https://search.nixos.org/packages";
                     params = [
+                      (lib.nameValuePair "channel" channel)
                       (lib.nameValuePair "query" "{searchTerms}")
                     ];
                   }
@@ -50,6 +63,7 @@
                   {
                     template = "https://search.nixos.org/options";
                     params = [
+                      (lib.nameValuePair "channel" channel)
                       (lib.nameValuePair "type" "options")
                       (lib.nameValuePair "query" "{searchTerms}")
                     ];
@@ -65,6 +79,7 @@
                   {
                     template = "https://search.nixos.org/options";
                     params = [
+                      (lib.nameValuePair "channel" channel)
                       (lib.nameValuePair "type" "options")
                       (lib.nameValuePair "source" "home_manager")
                       (lib.nameValuePair "query" "{searchTerms}")
