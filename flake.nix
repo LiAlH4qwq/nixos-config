@@ -143,6 +143,14 @@ in
       url = "github:SableClient/sable-next";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    crychic = {
+      url = "github:crychic-dev/crychic";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        flake-parts.follows = "flake-parts";
+        systems.follows = "systems";
+      };
+    };
     vaultix = {
       # Pinned to PR #71 ("feat: support post-quantum age key") because age
       # 0.13 support is not on `main` yet. Revert to the plain
