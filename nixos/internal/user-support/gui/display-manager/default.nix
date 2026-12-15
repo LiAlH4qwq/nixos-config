@@ -3,6 +3,7 @@
   inputs,
   lib,
   pkgs,
+  root,
   ...
 }:
 {
@@ -27,16 +28,46 @@
         {
           services.displayManager.noctalia-greeter = {
             enable = true;
-            settings.cursor = {
-              theme = "BreezeX-RosePineDawn-Linux";
-              package = pkgs.rose-pine-cursor;
+            settings = {
+              appearance = {
+                # Builtin schemes always render their dark palette, so expose
+                # Rosé Pine Dawn as a complete declarative palette.
+                scheme = "Synced";
+                theme_mode = "light";
+                palette = {
+                  primary = "#d7827e";
+                  on_primary = "#faf4ed";
+                  secondary = "#56949f";
+                  on_secondary = "#faf4ed";
+                  tertiary = "#286983";
+                  on_tertiary = "#faf4ed";
+                  error = "#b4637a";
+                  on_error = "#faf4ed";
+                  surface = "#fffaf3";
+                  on_surface = "#575279";
+                  surface_variant = "#f2e9e1";
+                  on_surface_variant = "#797593";
+                  outline = "#dfdad9";
+                  shadow = "#faf4ed";
+                  hover = "#cecacd";
+                  on_hover = "#575279";
+                };
+                wallpaper = {
+                  path = "${root}/assets/rainy-everything-in-the-night.png";
+                  fill_mode = "crop";
+                };
+              };
+              cursor = {
+                theme = "BreezeX-RosePineDawn-Linux";
+                path = pkgs.rose-pine-cursor;
+              };
             };
           };
-          # When sync styles from noctalia shell,
-          # it will try to remove previous wallpaper file,
-          # so the whole dir needs persist.
-          # Besides, the state and config share same file,
-          # so it can only be treated as state file.
+          # The declarative greeter.toml lives in the store and is symlinked
+          # into place by the module on every activation. Only sync.toml is
+          # real state (last session/scheme), but the greeter rewrites it with
+          # an atomic rename, which cannot replace a bind-mounted file, so the
+          # state directory itself has to be preserved.
           preservation.preserveAt.persist.directories = lib.singleton {
             directory = "/var/lib/noctalia-greeter";
             user = "greeter";
