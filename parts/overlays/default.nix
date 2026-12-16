@@ -68,6 +68,7 @@
         inherit (final.unstable.qq) name version src;
       });
       rose-pine-gtk-theme = config.packages.rose-pine-gtk-theme;
+      sable-unwrapped = config.packages.sable-unwrapped;
       soulsteads-messaging = config.packages.soulsteads-messaging;
       waydroid-lineage-vanilla = config.packages.waydroid-lineage-vanilla;
       wechat = prev.symlinkJoin {
