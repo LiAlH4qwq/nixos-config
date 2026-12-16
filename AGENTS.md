@@ -117,7 +117,7 @@ result as the flake-parts module arg `scopes`. It is forwarded into NixOS
 - Switches (legacy helpers still used outside `here`): `mkSwitchOnOption` (opt-in),
   `mkSwitchOffOption` (opt-out), `mkComputedOption` / `mkComputedSwitchOption`,
   `mkIfElse`, and the `mkOs*/mkHome*/mkFp*/mkId*` wrappers.
-- Combinators: `I K C B o oo on on2 compose*`, `hyprland.{mkBind,...}`.
+- Combinators: `I K C B o oo on on2 compose*`.
 - `lib.kdl` (from `github:Lhcfl/nix-kdl`), `lib.hm` (home-manager lib).
 
 ## Commands

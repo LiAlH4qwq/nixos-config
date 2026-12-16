@@ -37,7 +37,6 @@
       };
       gui = {
         agl.enable = true;
-        hyprland.enable = true;
         niri.enable = true;
         rustdesk.enable = true;
         umbriel.enable = true;

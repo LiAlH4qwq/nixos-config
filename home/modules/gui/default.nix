@@ -13,10 +13,6 @@
         any = [
           [
             "here"
-            "hyprland"
-          ]
-          [
-            "here"
             "niri"
           ]
           [

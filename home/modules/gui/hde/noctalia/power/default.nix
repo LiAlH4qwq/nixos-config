@@ -23,7 +23,7 @@
         }
         {
           action = "logout";
-          command = "hyprshutdown || niri msg action quit || umbriel msg session-quit";
+          command = "niri msg action quit || umbriel msg session-quit";
           shortcut = "2";
         }
         {
@@ -39,12 +39,12 @@
         }
         {
           action = "reboot";
-          command = "hyprshutdown -p reboot || reboot";
+          command = "reboot";
           shortcut = "5";
         }
         {
           action = "shutdown";
-          command = "hyprshutdown -p poweroff || poweroff";
+          command = "poweroff";
           shortcut = "6";
           variant = "destructive";
         }

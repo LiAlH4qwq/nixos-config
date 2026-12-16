@@ -128,34 +128,5 @@ lib: {
         mkIdSwitchOnOption
         mkIdSwitchOffOption
         ;
-
-      hyprland =
-        let
-          mkBind = o: v: k: {
-            _args = [
-              k
-              v
-            ]
-            ++ lib.optional (o != { }) o;
-          };
-          mkLuaBind = on2 mkBind lib.generators.mkLuaInline;
-          mkExecrBind =
-            let
-              f = v: ''hl.dsp.exec_raw("${v}")'';
-            in
-            on2 mkLuaBind f;
-        in
-        {
-          inherit mkBind mkLuaBind mkExecrBind;
-          mkNormalLuaBind = mkLuaBind { };
-          mkNormalExecrBind = mkExecrBind { };
-          mkMouseLuaBind = mkLuaBind { mouse = true; };
-          mkLockedExecrBind = mkExecrBind { locked = true; };
-          mkRepeatingExecrBind = mkExecrBind { repeating = true; };
-          mkLockedRepeatingExecrBind = mkExecrBind {
-            locked = true;
-            repeating = true;
-          };
-        };
     };
 }
