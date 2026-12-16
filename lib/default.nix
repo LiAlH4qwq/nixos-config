@@ -39,6 +39,12 @@ lib: {
           (lib.mkIf cond onTrue)
           (lib.mkIf (!cond) onFalse)
         ];
+      tempFix =
+        version: payload:
+        if lib.trivial.release == version then
+          payload
+        else
+          throw "liuxu.tempFix: current system version is ${lib.trivial.release}, expected ${version}; remove this tempFix.";
       mkOsDesc = desc: "Liuxu (OS): ${desc}";
       mkHomeDesc = desc: "Liuxu (Home): ${desc}";
       mkFpDesc = desc: "Liuxu (FP): ${desc}";
@@ -98,6 +104,7 @@ lib: {
         arN
 
         mkIfElse
+        tempFix
         mkOsDesc
         mkHomeDesc
         mkFpDesc
