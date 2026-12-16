@@ -250,7 +250,7 @@ in
           {
             key = "E";
             mod = "Mod";
-            args.cmd = "nautilus";
+            args.cmd = "luciole";
           }
           {
             key = "B";
