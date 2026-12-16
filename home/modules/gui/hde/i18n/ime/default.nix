@@ -59,17 +59,21 @@
             };
           };
           addons = {
-            classicui.globalSection = {
-              Font = "Sans 12";
-              MenuFont = "Sans 12";
-              TrayFont = "Sans Bold 12";
-              TrayOutlineColor = "#575279";
-              TrayTextColor = "#575279";
-              PreferTextIcon = "True"; # Tray
-              Theme = "rose-pine-dawn";
-              DarkTheme = "rose-pine-moon";
-              UseDarkTheme = "True"; # Theme auto switch
-            };
+            classicui.globalSection =
+              let
+                fontSize = builtins.floor (config.liuxu.home.gui.a11y.textScale * 12 + 0.5);
+              in
+              {
+                Font = "Sans ${fontSize}";
+                MenuFont = "Sans ${fontSize}";
+                TrayFont = "Sans Bold ${fontSize}";
+                TrayOutlineColor = "#575279";
+                TrayTextColor = "#575279";
+                PreferTextIcon = "True"; # Tray
+                Theme = "rose-pine-dawn";
+                DarkTheme = "rose-pine-moon";
+                UseDarkTheme = "True"; # Theme auto switch
+              };
             punctuation.globalSection.TypePairedPunctuationsTogether = "True";
             chttrans.globalSection = {
               OpenCCS2TProfile = "s2twp.json";

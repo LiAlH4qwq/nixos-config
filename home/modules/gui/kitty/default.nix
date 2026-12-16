@@ -57,7 +57,9 @@
             color14
             color15
             ;
-          font_size = 12;
+          font_size = builtins.toJSON (
+            builtins.floor (config.liuxu.home.gui.a11y.textScale * 120 + 0.5) / 10.0
+          );
           cursor_shape = "beam";
           cursor_trail = 1 * 1000; # ms
           "map ctrl+c" = "copy_and_clear_or_interrupt";

@@ -31,7 +31,13 @@
           (xwayland-satellite [
             (path "${pkgs.xwayland-satellite}/bin/xwayland-satellite")
           ])
-          (spawn-at-startup (lib.getExe pkgs.xwayland-xft-dpi))
+          (spawn-at-startup (
+            lib.getExe (
+              pkgs.xwayland-xft-dpi.override {
+                textScale = config.liuxu.home.gui.a11y.textScale;
+              }
+            )
+          ))
           prefer-no-csd
           (hotkey-overlay [ skip-at-startup ])
           (layout [ empty-workspace-above-first ])

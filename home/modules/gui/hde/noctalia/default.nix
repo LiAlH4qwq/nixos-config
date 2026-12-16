@@ -17,6 +17,7 @@
       enable = true;
       systemd.enable = true;
       settings = {
+        accessibility.font_scale = config.liuxu.home.gui.a11y.textScale;
         weather.enabled = false;
         osd.position = "bottom_center";
         shell = {

@@ -36,6 +36,7 @@
         pi.enable = true;
       };
       gui = {
+        a11y.textScale = 1.2;
         agl.enable = true;
         niri.enable = true;
         rustdesk.enable = true;

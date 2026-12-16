@@ -1,4 +1,5 @@
 {
+  config,
   inputs,
   lib,
   pkgs,
@@ -22,11 +23,23 @@
             mouse = pointing;
             touchpad = pointing;
           };
+        appearance =
+          let
+            fontSize = builtins.floor (config.liuxu.home.gui.a11y.textScale * 10 + 0.5);
+          in
+          {
+            title_bar.font = "sans ${fontSize}";
+            tab_bar.font = "sans ${fontSize}";
+          };
         general = {
           show_cheatsheet = false;
           autostart = [
             (lib.getExe pkgs.disable-dwt-in-hsr)
-            (lib.getExe pkgs.xwayland-xft-dpi)
+            (lib.getExe (
+              pkgs.xwayland-xft-dpi.override {
+                textScale = config.liuxu.home.gui.a11y.textScale;
+              }
+            ))
           ];
         };
         workspaces.empty_above = true;

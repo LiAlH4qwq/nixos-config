@@ -35,6 +35,35 @@ enabling features across NixOS / home-manager / nix-on-droid scopes.
    explicitly asks.
 7. Keep commits focused; one logical change per commit on the branch.
 
+## Accessibility (hard requirement)
+
+The repository owner is also the owner of every host configured here, and is
+low-vision and hard of hearing:
+
+- Vision is below the measurable limit of a standard acuity chart, and color
+  vision is >90% deficient. Hearing cannot filter background noise.
+- The owner still cares about how the desktop looks (the Rosé Pine Dawn beige
+  palette is intentional), but **accessibility always outranks aesthetics**.
+  When the two conflict, choose the accessible option and say why. `opencode`,
+  for example, deliberately keeps its default light theme (dark text on a light
+  background) instead of the prettier dark/rose theme.
+- Reading requires light backgrounds with dark text. Do not force a dark theme,
+  a low-contrast "subtle" palette, or thin font weights.
+- Never convey information by color alone (status dots, diffs, charts, form
+  errors). Pair color with text, an icon, or position; assume rose, pink, and
+  salmon tones are indistinguishable.
+- Do not add sound-only notifications, autoplaying audio, or alerts that differ
+  only by pitch. Every audio cue needs a visual equivalent.
+- Text size must be adjustable through `liuxu.home.gui.a11y.textScale`. GTK,
+  Qt, fcitx5, kitty, Noctalia, and XWayland already derive their sizes from it;
+  new modules that render text must do the same instead of hard-coding point
+  sizes. The per-host value lives in the device layer (currently 1.2 on
+  `devices/thinkbook-14-g4p-iap`, equivalent to the GNOME
+  `text-scaling-factor=1.2` that the previous Fedora setup in `/mnt/fedora`
+  used). Firefox-family browsers follow the GTK text scale automatically and
+  VSCode has its own `window.zoomLevel`; do not double-scale either.
+- Prefer large hit targets and visible focus rings; avoid hover-only controls.
+
 ## Repo map
 
 | Path | Purpose |
