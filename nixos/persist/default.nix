@@ -17,7 +17,12 @@
         "x-gdu.hide"
       ];
       directories = [
-        "/var/lib/systemd/coredump"
+        # systemd keeps state here that has to survive the ephemeral root:
+        # `credential.secret` (the host key that encrypted credentials are
+        # sealed with; systemd refuses to use a host key on a temporary file
+        # system, which breaks every host/TPM-sealed user credential) and the
+        # timer stamps. Coredumps are included as well.
+        "/var/lib/systemd"
       ];
       # Additonally, modules may define persistent dirs/files is its configs.
       files = [

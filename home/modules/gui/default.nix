@@ -46,7 +46,15 @@
       liuxu.home.preservation = {
         directories = [
           ".config/Clementine" # Clementine
-          ".local/share/keyrings" # Gnome Keyring
+          {
+            # TPM2-sealed `oo7.keyring-encryption-password` systemd
+            # credential, which lets oo7-daemon unlock the login keyring
+            # without the display manager. Host-bound, so it is re-created
+            # per machine instead of being declared here.
+            directory = ".config/credstore.encrypted";
+            mode = "0700";
+          }
+          ".local/share/keyrings" # Secret Service (gnome-keyring / oo7)
           ".local/share/TelegramDesktop" # Telegram
 
           # CEF

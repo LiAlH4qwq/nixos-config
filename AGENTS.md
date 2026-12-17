@@ -64,6 +64,18 @@ low-vision and hard of hearing:
   VSCode has its own `window.zoomLevel`; do not double-scale either.
 - Prefer large hit targets and visible focus rings; avoid hover-only controls.
 
+## Passwords for humans
+
+Every password or passphrase that a human may have to type, remember, or recover
+(keyring passwords, fallbacks used when TPM/mediator unlock fails, values quoted
+in docs or commit messages) is **six lowercase words joined by `-`**, e.g.
+`word-word-word-word-word-word`. Do not hand the owner base64, hex, or
+mixed-case gibberish for those; machine-only material (hashes, keys, encrypted
+blobs) is exempt.
+
+Never commit the value. Hand it over once so it can go into the password
+manager, and never print secrets from `secrets/` either.
+
 ## Repo map
 
 | Path | Purpose |
