@@ -10,9 +10,7 @@
     };
     apply = {
       home.packages = [
-        (inputs.sable.packages.${pkgs.stdenv.hostPlatform.system}.sable-desktop.override {
-          inherit (pkgs) sable-unwrapped;
-        })
+        inputs.sable.packages.${pkgs.stdenv.hostPlatform.system}.sable-desktop
       ];
 
       # Electron keeps the login (localStorage/IndexedDB) and the desktop

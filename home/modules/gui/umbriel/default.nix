@@ -51,6 +51,15 @@
             match.app_id = "^Waydroid$";
             default_focused = true;
           }
+          {
+            # Bitwarden's SSH-agent approval prompt requests focus through
+            # xdg-activation without an input-backed token (the Electron main
+            # process has no source surface). Umbriel's default policy turns
+            # that into an urgency hint only, leaving the prompt unfocused on
+            # its workspace until it is switched to by hand.
+            match.app_id = "^bitwarden$";
+            focus_on_activate = true;
+          }
         ];
         keybinds = {
           "Mod+Equal" = "window-modify-width-right 0.05";

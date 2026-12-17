@@ -29,7 +29,6 @@
       matrixHost = "matrix.${serverName}";
       matrixPort = builtins.head cfg.settings.global.port;
       sable = inputs.sable.packages.${pkgs.stdenv.hostPlatform.system}.sable.override {
-        inherit (pkgs) sable-unwrapped;
         conf = {
           defaultHomeserver = 0;
           homeserverList = [ matrixHost ];

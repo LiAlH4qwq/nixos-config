@@ -1,5 +1,4 @@
 {
-  inputs,
   lib,
   root,
   ...
@@ -15,9 +14,6 @@
       nushell-skill = pkgs.callPackage (root + /packages/nushell-skill) { };
       pi-catppuccin-latte = pkgs.callPackage (root + /packages/pi-catppuccin-latte) { };
       rose-pine-gtk-theme = pkgs.callPackage (root + /packages/rose-pine-gtk-theme) { };
-      sable-unwrapped = pkgs.callPackage (root + /packages/sable-unwrapped) {
-        sable-input = inputs.sable;
-      };
       soulsteads-messaging = pkgs.callPackage (root + /packages/soulsteads-messaging) { };
       xwayland-xft-dpi = pkgs.callPackage (root + /packages/xwayland-xft-dpi) { };
     }
