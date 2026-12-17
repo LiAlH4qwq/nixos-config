@@ -2,6 +2,16 @@
 
 Instructions for AI agents working in this repository. Read this fully before editing.
 
+## Maintaining this file
+
+This file is living documentation for the repository's conventions:
+
+- When the owner states a standing requirement (for example, "every time we do X,
+  also do Y") and AGENTS.md does not mention it or contradicts it, record it here
+  instead of only applying it to the current task.
+- The same applies to outdated content: when something in AGENTS.md no longer
+  matches the repository or the owner's stated practice, fix AGENTS.md.
+
 ## What this repo is
 
 A NixOS configuration flake for personal machines, using flake-parts, a strict
@@ -34,6 +44,9 @@ enabling features across NixOS / home-manager / nix-on-droid scopes.
    Outside `^lgtm`, do not push, delete branches, or rewrite history unless the user
    explicitly asks.
 7. Keep commits focused; one logical change per commit on the branch.
+8. **Every change updates all flake inputs.** Run `nix flake update` as part of
+   the change so `flake.lock` moves together with it, then re-run the verification
+   below.
 
 ## Accessibility (hard requirement)
 
