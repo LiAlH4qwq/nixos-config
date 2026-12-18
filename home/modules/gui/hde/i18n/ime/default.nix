@@ -88,6 +88,24 @@
         };
       };
     };
+    # Fcitx ships an XDG autostart entry while Home Manager also starts
+    # fcitx5-daemon.service. Hide the entry so only the systemd unit runs;
+    # otherwise the two race for the D-Bus name and one exits.
+    xdg.configFile."autostart/org.fcitx.Fcitx5.desktop" = {
+      force = true;
+      text = ''
+        [Desktop Entry]
+        Type=Application
+        Name=Fcitx 5
+        Hidden=true
+        X-GNOME-Autostart-enabled=false
+      '';
+    };
+    systemd.user.services.fcitx5-daemon.Service = {
+      # Input handling has to share the privileged session slice with the
+      # compositor so it stays responsive when other tasks saturate the CPUs.
+      Slice = "session.slice";
+    };
     home.file.fcitx5-punctuations = {
       force = true;
       source = ./punctuations.conf;

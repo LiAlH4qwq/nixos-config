@@ -73,6 +73,15 @@
                 service = "https://localhost:${config.liuxu.nixos.caddy.port}";
                 originRequest.originServerName = "matrix.lialh4.cyou";
               };
+              "livekit.lialh4.cyou" = {
+                service = "https://localhost:${config.liuxu.nixos.caddy.port}";
+                originRequest.originServerName = "livekit.lialh4.cyou";
+              };
+              # Raw TLS for TURN-over-TLS; Caddy-L4 dispatches it by SNI to
+              # coturn on 127.0.0.1:5349.
+              "turn.lialh4.cyou" = {
+                service = "tcp://localhost:${config.liuxu.nixos.caddy.port}";
+              };
               "fedi.lialh4.cyou" = {
                 service = "https://localhost:${config.liuxu.nixos.caddy.port}";
                 originRequest.originServerName = "fedi.lialh4.cyou";

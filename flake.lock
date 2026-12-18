@@ -76,11 +76,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797507462,
-        "narHash": "sha256-0lW99oQ2fnCs+79dm2x2MwgQs+f/mFKtPuPWyFEDq+c=",
+        "lastModified": 1797566726,
+        "narHash": "sha256-BsrR2Puv1tiNitJIs76Mae+sG8UPcHY5YEo125Svsh4=",
         "owner": "crychic-dev",
         "repo": "crychic",
-        "rev": "67552cc4bde8d1d7a0dfee95fdb0a9178b022e72",
+        "rev": "20b2184c6c1378b5a2320ab4b4efe5a77f905b51",
         "type": "github"
       },
       "original": {
@@ -454,11 +454,11 @@
     },
     "nixpkgs-unstable": {
       "locked": {
-        "lastModified": 1797314405,
-        "narHash": "sha256-2VVwU8LVi3pCaTKz7EF8w75z/H5ATOS0bn8xeiRgv70=",
+        "lastModified": 1797400420,
+        "narHash": "sha256-172I6F4aQr3hI9yP4RK5djM72/xgyZ3RV0NwvHslQwM=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "082643466abda56ec087bdb1279e1e1777d9c5ca",
+        "rev": "dab4bb3309c761dbe4c8fec6626053983fe8159c",
         "type": "github"
       },
       "original": {
@@ -706,11 +706,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797502875,
-        "narHash": "sha256-awOTwJrsUDF9EV008eEnMKVSnM1+k+pHfKMYuOIvWzU=",
+        "lastModified": 1797509073,
+        "narHash": "sha256-CREdY+6YExaMCkhOpzIGGzzrWmQQxzsPMiGUFy0ElJ0=",
         "owner": "SableClient",
         "repo": "sable-next",
-        "rev": "a6f46366a834297185872467f53d670856c3320e",
+        "rev": "6cb38931ac6ad58f0e19e7664fcbe593e2b839a7",
         "type": "github"
       },
       "original": {
@@ -796,11 +796,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797471185,
-        "narHash": "sha256-TMv9MYdqNAxDhLYw0RFa67ZrFOfGrTOy4OGuqY0iew0=",
+        "lastModified": 1797516473,
+        "narHash": "sha256-YXmW+uEeQnNMi6lMX0Jb+vBUn9Bd/CZboeroIE4sUek=",
         "ref": "refs/heads/main",
-        "rev": "af6474ef1d3181679aec00c10964e366bcab0e17",
-        "revCount": 1988,
+        "rev": "d58c4eb263070a70e9e32b4711a38299f901c885",
+        "revCount": 1989,
         "type": "git",
         "url": "https://github.com/noctalia-dev/umbriel"
       },

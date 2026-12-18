@@ -308,6 +308,10 @@ the failure is known to be unrelated.
 
 ## Known issues
 
+- The server's public IPv6 address is blocked long-term. Do not publish TURN or
+  MatrixRTC media on direct AAAA records or direct UDP/TCP ports; route them
+  through `cloudflared` to Caddy instead (TURN-over-TLS via Caddy-L4, with the
+  raw TCP path provided by Cloudflare Spectrum's virtual-network origin).
 - `https://cache.xinux.uz` returned 502 Bad Gateway (nginx) and is commented out in
   `flake.nix` (both the substituter and its public key). A flaky substituter can still
   make IFD builds fail (e.g. `references.nix` when forcing

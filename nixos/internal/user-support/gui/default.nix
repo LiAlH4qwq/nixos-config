@@ -34,6 +34,14 @@
       };
     };
 
+    apply.systemd = {
+      # Input handling has to keep up under full CPU load. Both compositors
+      # and fcitx5 run in session.slice, which gets priority over app.slice
+      # (where builds and other CPU-heavy work live) and system.slice.
+      slices.user.sliceConfig.CPUWeight = 10000;
+      user.slices.session.sliceConfig.CPUWeight = 10000;
+    };
+
     apply.services = {
       # The nixpkgs niri module defaults gnome-keyring on. Force it off: two
       # Secret Service providers cannot own `org.freedesktop.secrets` at once.
