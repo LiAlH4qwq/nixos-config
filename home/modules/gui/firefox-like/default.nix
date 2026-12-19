@@ -10,6 +10,10 @@
   config = lib.mkIf config.liuxu.home.internal.final.gui.enable (
     let
       cpSettings = {
+        # The proxy maps domains to FakeIP addresses, which Firefox's Local
+        # Network Access checks mistake for local/private network targets and
+        # block or prompt unexpectedly. Disable LNA for both Firefox and Zen.
+        settings."network.lna.enabled" = false;
         search = {
           force = true;
           default = "ddg";

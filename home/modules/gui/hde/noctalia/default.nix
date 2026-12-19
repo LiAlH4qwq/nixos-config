@@ -66,39 +66,85 @@
           "wireplumber.service"
         ];
       };
-      Service = {
-        # The upstream module sets Type=notify, but noctalia does not send
-        # READY=1 reliably (plugin/network work can exceed the 90s start
-        # timeout), which makes systemd kill and restart it forever.
-        Type = lib.mkForce "simple";
-        ExecStartPre = [
-          (
-            lib.getExe
-            <|
-              pkgs.writers.writeNuBin "noctalia-wait-networkmanager"
-                {
-                  makeWrapperArgs = [
-                    "--prefix"
-                    "PATH"
-                    ":"
-                    (lib.makeBinPath [
-                      pkgs.systemd
-                      pkgs.uutils-coreutils-noprefix
-                    ])
-                  ];
-                }
-                ''
-                  for _ in 0..149 {
-                    if (^busctl --system status org.freedesktop.NetworkManager | complete | get exit_code) == 0 {
-                      exit 0
-                    }
-                    sleep 200ms
+      Service =
+        let
+          # Noctalia keeps caffeine only in memory, so a service restart during
+          # a switch turns it off. Save it while the old instance still holds
+          # its logind idle inhibitor, then replay it once the new instance's
+          # IPC socket accepts commands. The flag lives in XDG_RUNTIME_DIR so it
+          # survives restarts in the same login session but not logout/reboot.
+          stateFile = ''$"($env.XDG_RUNTIME_DIR)/noctalia-caffeine.state"'';
+          writeStateScript =
+            name: script:
+            pkgs.writers.writeNuBin name {
+              makeWrapperArgs = [
+                "--prefix"
+                "PATH"
+                ":"
+                (lib.makeBinPath [
+                  config.programs.noctalia.package
+                  pkgs.systemd
+                  pkgs.uutils-coreutils-noprefix
+                ])
+              ];
+            } script;
+          saveCaffeine = writeStateScript "noctalia-save-caffeine" ''
+            let result = (^systemd-inhibit --list --no-pager --no-legend --who=noctalia --what=idle --why=Caffeine --mode=block | complete)
+            let active = (($result.exit_code == 0) and (($result.stdout | str trim) != ""))
+            $"(if $active { 1 } else { 0 })\n" | save --force ${stateFile}
+          '';
+          restoreCaffeine = writeStateScript "noctalia-restore-caffeine" ''
+            if not (${stateFile} | path exists) { exit 0 }
+            let saved = (open ${stateFile} | str trim)
+            if $saved != "1" {
+              rm -f ${stateFile}
+              exit 0
+            }
+            for _ in 0..149 {
+              if (^noctalia msg caffeine-enable | complete | get exit_code) == 0 {
+                rm -f ${stateFile}
+                exit 0
+              }
+              sleep 200ms
+            }
+            print -e "noctalia did not accept caffeine-enable within 30s"
+          '';
+        in
+        {
+          # The upstream module sets Type=notify, but noctalia does not send
+          # READY=1 reliably (plugin/network work can exceed the 90s start
+          # timeout), which makes systemd kill and restart it forever.
+          Type = lib.mkForce "simple";
+          ExecStartPre = [
+            (
+              lib.getExe
+              <|
+                pkgs.writers.writeNuBin "noctalia-wait-networkmanager"
+                  {
+                    makeWrapperArgs = [
+                      "--prefix"
+                      "PATH"
+                      ":"
+                      (lib.makeBinPath [
+                        pkgs.systemd
+                        pkgs.uutils-coreutils-noprefix
+                      ])
+                    ];
                   }
-                  print -e "NetworkManager not on the system bus after 30s; starting noctalia anyway"
-                ''
-          )
-        ];
-      };
+                  ''
+                    for _ in 0..149 {
+                      if (^busctl --system status org.freedesktop.NetworkManager | complete | get exit_code) == 0 {
+                        exit 0
+                      }
+                      sleep 200ms
+                    }
+                    print -e "NetworkManager not on the system bus after 30s; starting noctalia anyway"
+                  ''
+            )
+          ];
+          ExecStartPost = [ (lib.getExe restoreCaffeine) ];
+          ExecStop = [ (lib.getExe saveCaffeine) ];
+        };
     };
     home.file.wallpaper = {
       target = "Pictures/Wallpapers/rainy-everything-in-the-night.png";
