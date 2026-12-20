@@ -40,6 +40,7 @@
       bluetooth.enable = true;
       builder.enable = true;
       caddy.port = 50288;
+      cloudflare-cli.accountId = "6caa01a8265fdec3270bbbd01ddab993";
       cloudflare-ddns = {
         enable = true;
         credentialsFile = config.vaultix.templates."cloudflare-ddns/credentials".path;

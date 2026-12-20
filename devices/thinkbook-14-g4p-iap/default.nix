@@ -30,6 +30,7 @@
     nixos = {
       bluetooth.enable = true;
       brightness.enable = true;
+      cloudflare-cli.accountId = "6caa01a8265fdec3270bbbd01ddab993";
       fingerprint.enable = true;
       flatpak.enable = true;
       kernel = {

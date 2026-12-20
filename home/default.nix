@@ -16,6 +16,7 @@
         };
     in
     [
+      (tree [ "cloudflare-cli" ] ./cloudflare-cli)
       (tree [ "git" ] ./git)
       (tree [ "flatpak" ] ./flatpak)
       (tree [ ] ./globals)
