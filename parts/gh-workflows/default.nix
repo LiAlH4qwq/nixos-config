@@ -42,6 +42,19 @@
               runsOn = "ubuntu-latest";
               steps = stepsCommonLix ++ [
                 {
+                  # Lix builds its own functional test suite, and those tests
+                  # start a sandbox that needs unprivileged user namespaces.
+                  # Ubuntu runners restrict them by default, so the inner Lix
+                  # auto-disables sandboxing and the golden-output comparisons
+                  # fail on the extra warning line.
+                  name = "Allow unprivileged user namespaces";
+                  run = ''
+                    unshare --user true && echo "userns: available" || echo "userns: blocked"
+                    sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+                    unshare --user true && echo "userns: available after sysctl" || echo "userns: still blocked"
+                  '';
+                }
+                {
                   name = "Run checks";
                   run = "nix flake check --repair --all-systems";
                 }
