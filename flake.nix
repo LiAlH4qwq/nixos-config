@@ -152,10 +152,7 @@ in
       };
     };
     vaultix = {
-      # Pinned to PR #71 ("feat: support post-quantum age key") because age
-      # 0.13 support is not on `main` yet. Revert to the plain
-      # `git+https://github.com/milieuim/vaultix` URL once it merges.
-      url = "git+https://github.com/milieuim/vaultix?rev=8dd0c665f2c5ad63da03c546912a16a32eedf713";
+      url = "git+https://github.com/milieuim/vaultix";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         crane.follows = "crane";

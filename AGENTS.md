@@ -320,3 +320,8 @@ the failure is known to be unrelated.
   `nix flake check --repair --all-systems`.
 - Some eval paths are lazy: a host may evaluate for selected options while forcing
   `config.system.build.toplevel` still triggers IFD.
+- A `git+` flake input with `?rev=` only resolves if that revision is reachable from
+  `refs/heads/main`, because `fetchGit` does not fetch pull-request heads. Pinning a PR
+  head that later gets updated or rebased breaks CI (fresh store) with `Cannot find Git
+  revision ... in ref 'refs/heads/main'` while a warm local store still evaluates fine.
+  Pin only revisions that are on the branch, or follow the branch.
