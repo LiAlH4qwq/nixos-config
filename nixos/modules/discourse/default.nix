@@ -50,6 +50,206 @@
             Local port of the dedicated Discourse Redis instance.
           '';
         };
+        categories = lib.mkOption {
+          type = lib.types.attrsOf (
+            lib.types.submodule {
+              options = {
+                name = lib.mkOption {
+                  type = lib.types.singleLineStr;
+                  description = desc "Display name of the category.";
+                };
+                slug = lib.mkOption {
+                  type = lib.types.nullOr lib.types.singleLineStr;
+                  default = null;
+                  description = desc ''
+                    URL slug of the category.  `null` uses the attribute key;
+                    an empty string leaves the category without an explicit
+                    slug, matching it by name instead.
+                  '';
+                };
+                parent = lib.mkOption {
+                  type = lib.types.nullOr lib.types.singleLineStr;
+                  default = null;
+                  description = desc ''
+                    Key of the parent category, for example `staff`.
+                    `null` keeps the category at the top level.
+                  '';
+                };
+                color = lib.mkOption {
+                  type = lib.types.strMatching "[0-9A-Fa-f]{6}";
+                  default = "0088CC";
+                  description = desc "Background color of the category, as six hex digits.";
+                };
+                textColor = lib.mkOption {
+                  type = lib.types.strMatching "[0-9A-Fa-f]{6}";
+                  default = "FFFFFF";
+                  description = desc "Text color of the category, as six hex digits.";
+                };
+                styleType = lib.mkOption {
+                  type = lib.types.enum [
+                    "square"
+                    "icon"
+                    "emoji"
+                  ];
+                  default = "square";
+                  description = desc "How the category badge is drawn.";
+                };
+                icon = lib.mkOption {
+                  type = lib.types.nullOr lib.types.singleLineStr;
+                  default = null;
+                  description = desc "Font Awesome icon used when `styleType = \"icon\"`.";
+                };
+                emoji = lib.mkOption {
+                  type = lib.types.nullOr lib.types.singleLineStr;
+                  default = null;
+                  description = desc "Emoji used when `styleType = \"emoji\"`.";
+                };
+                description = lib.mkOption {
+                  type = lib.types.lines;
+                  default = "";
+                  description = desc "Category description, rendered as Markdown/HTML.";
+                };
+                position = lib.mkOption {
+                  type = lib.types.nullOr lib.types.int;
+                  default = null;
+                  description = desc ''
+                    Position of the category in the category list.
+                    `null` leaves the existing position untouched.
+                  '';
+                };
+                permissions = lib.mkOption {
+                  type = lib.types.attrsOf (
+                    lib.types.enum [
+                      "full"
+                      "create_post"
+                      "readonly"
+                    ]
+                  );
+                  default = {
+                    everyone = "full";
+                  };
+                  description = desc ''
+                    Group name to permission mapping for the category.
+                    `everyone = "full"` makes the category public.
+                  '';
+                };
+                customFields = lib.mkOption {
+                  type = lib.types.attrsOf (
+                    lib.types.oneOf [
+                      lib.types.bool
+                      lib.types.int
+                      lib.types.str
+                    ]
+                  );
+                  default = { };
+                  description = desc ''
+                    Category custom fields, for example
+                    `has_chat_enabled = true` to create a chat channel for the
+                    category.
+                  '';
+                };
+                muteForAllUsers = lib.mkOption {
+                  type = lib.types.bool;
+                  default = false;
+                  description = desc ''
+                    Set this category to "muted" for every existing user.
+                    New users can be covered with
+                    `siteSettings.user_preferences.default_categories_muted`.
+                  '';
+                };
+              };
+            }
+          );
+          default = { };
+          description = desc ''
+            Categories keyed by a stable identifier.  The attribute key is
+            used as the slug unless `slug` overrides it.  They are created or
+            reconciled at start-up; categories that are not declared here are
+            left alone.
+          '';
+        };
+        userFields = lib.mkOption {
+          type = lib.types.attrsOf (
+            lib.types.submodule {
+              options = {
+                name = lib.mkOption {
+                  type = lib.types.singleLineStr;
+                  description = desc "Name shown for the custom user field.";
+                };
+                description = lib.mkOption {
+                  type = lib.types.str;
+                  description = desc "Help text shown below the custom user field.";
+                };
+                type = lib.mkOption {
+                  type = lib.types.enum [
+                    "text"
+                    "textarea"
+                    "dropdown"
+                    "multiselect"
+                    "date"
+                    "confirm"
+                  ];
+                  default = "text";
+                  description = desc "Input type of the custom user field.";
+                };
+                options = lib.mkOption {
+                  type = lib.types.listOf lib.types.singleLineStr;
+                  default = [ ];
+                  description = desc "Choices for a dropdown or multiselect field.";
+                };
+                requirement = lib.mkOption {
+                  type = lib.types.enum [
+                    "optional"
+                    "for_all_users"
+                    "on_signup"
+                  ];
+                  default = "optional";
+                  description = desc "When users are required to fill in this field.";
+                };
+                editable = lib.mkOption {
+                  type = lib.types.bool;
+                  default = true;
+                  description = desc "Whether users may edit the field themselves.";
+                };
+                showOnProfile = lib.mkOption {
+                  type = lib.types.bool;
+                  default = true;
+                  description = desc "Whether the field is shown on user profiles.";
+                };
+                showOnUserCard = lib.mkOption {
+                  type = lib.types.bool;
+                  default = true;
+                  description = desc "Whether the field is shown on user cards.";
+                };
+                showOnSignup = lib.mkOption {
+                  type = lib.types.bool;
+                  default = true;
+                  description = desc "Whether the field is shown during sign-up.";
+                };
+                searchable = lib.mkOption {
+                  type = lib.types.bool;
+                  default = false;
+                  description = desc "Whether the field is searchable in the user directory.";
+                };
+                position = lib.mkOption {
+                  type = lib.types.nullOr lib.types.int;
+                  default = null;
+                  description = desc ''
+                    Position of the field in the profile form.
+                    `null` leaves the existing position untouched.
+                  '';
+                };
+              };
+            }
+          );
+          default = { };
+          description = desc ''
+            Custom user fields keyed by an internal identifier.  They are
+            created or reconciled at start-up and matched by their display
+            name, so the existing field with the same name is updated rather
+            than duplicated.
+          '';
+        };
         smtp = lib.mkOption {
           type = lib.types.submodule {
             options = {
@@ -118,8 +318,76 @@
       let
         cfg = config.liuxu.nixos.discourse;
         service = cfg.service;
+
+        categoryManifest = pkgs.writeText "discourse-liuxu-categories.json" (
+          builtins.toJSON {
+            categories = lib.mapAttrsToList (key: category: {
+              inherit key;
+              inherit (category)
+                name
+                parent
+                color
+                textColor
+                styleType
+                icon
+                emoji
+                description
+                position
+                permissions
+                customFields
+                muteForAllUsers
+                ;
+              slug = if category.slug == null then key else category.slug;
+            }) cfg.categories;
+          }
+        );
+        userFieldManifest = pkgs.writeText "discourse-liuxu-user-fields.json" (
+          builtins.toJSON {
+            fields = lib.mapAttrsToList (key: field: {
+              inherit key;
+              inherit (field)
+                name
+                description
+                type
+                options
+                requirement
+                editable
+                showOnProfile
+                showOnUserCard
+                showOnSignup
+                searchable
+                position
+                ;
+            }) cfg.userFields;
+          }
+        );
       in
       {
+        assertions = [
+          {
+            assertion = lib.all (category: category.styleType != "emoji" || category.emoji != null) (
+              lib.attrValues cfg.categories
+            );
+            message = "liuxu.nixos.discourse.categories: emoji style requires an `emoji`.";
+          }
+          {
+            assertion = lib.all (category: category.styleType != "icon" || category.icon != null) (
+              lib.attrValues cfg.categories
+            );
+            message = "liuxu.nixos.discourse.categories: icon style requires an `icon`.";
+          }
+          {
+            assertion = lib.all (
+              field:
+              !(builtins.elem field.type [
+                "dropdown"
+                "multiselect"
+              ])
+              || field.options != [ ]
+            ) (lib.attrValues cfg.userFields);
+            message = "liuxu.nixos.discourse.userFields: dropdown and multiselect fields require `options`.";
+          }
+        ];
         services.discourse = {
           enable = true;
           nginx.enable = true;
@@ -198,6 +466,16 @@
         systemd.services.discourse = {
           after = [ "vaultix-activate.service" ];
           requires = [ "vaultix-activate.service" ];
+          environment =
+            lib.optionalAttrs (cfg.categories != { }) {
+              LIUXU_CATEGORIES_MANIFEST = toString categoryManifest;
+            }
+            // lib.optionalAttrs (cfg.userFields != { }) {
+              LIUXU_USER_FIELDS_MANIFEST = toString userFieldManifest;
+            }
+            // {
+              LIUXU_SITE_SETTINGS_MANIFEST = "/run/discourse/config/nixos_site_settings.json";
+            };
           preStart = lib.mkAfter (
             let
               avatarEnv = lib.optionalString (cfg.defaultAvatar != null) ''
@@ -213,7 +491,9 @@
             config.vaultix.secrets."discourse/secretKeyBase".file
             config.vaultix.secrets."discourse/adminPassword".file
           ]
-          ++ lib.optional (cfg.defaultAvatar != null) cfg.defaultAvatar;
+          ++ lib.optional (cfg.defaultAvatar != null) cfg.defaultAvatar
+          ++ lib.optional (cfg.categories != { }) categoryManifest
+          ++ lib.optional (cfg.userFields != { }) userFieldManifest;
         };
       };
   };

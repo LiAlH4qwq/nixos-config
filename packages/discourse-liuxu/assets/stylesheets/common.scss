@@ -33,3 +33,9 @@
   width: 32px;
   height: 32px;
 }
+
+// Members get the free-form title field rendered by the connector instead of
+// the core dropdown limited to group/badge titles.
+.pref-title {
+  display: none;
+}

@@ -154,11 +154,148 @@ module LiuxuAssets
   end
 end
 
+module LiuxuReconcile
+  module_function
+
+  def actor
+    User.where(admin: true).order(:id).first || Discourse.system_user
+  end
+
+  # Categories are matched by slug (or by name for categories without one).
+  # Only declared categories are touched; anything created by hand survives.
+  def reconcile_categories(manifest)
+    entries = Array(manifest["categories"])
+    by_key = {}
+
+    entries.each do |entry|
+      key = entry["key"].to_s
+      slug = entry["slug"].to_s
+      name = entry["name"].to_s
+      next if name.empty?
+
+      category =
+        if slug.present?
+          Category.find_by(slug: slug) || Category.find_by(name: name)
+        else
+          Category.find_by(name: name) || (Category.find_by(slug: key) if key.present?)
+        end
+
+      attributes = {
+        name: name,
+        color: entry["color"],
+        text_color: entry["textColor"],
+        style_type: entry["styleType"],
+        icon: entry["icon"],
+        emoji: entry["emoji"],
+        description: entry["description"],
+      }.compact
+      attributes[:slug] = slug if slug.present?
+
+      if category
+        category.assign_attributes(attributes)
+      else
+        category = Category.new(attributes.merge(user: actor))
+      end
+
+      if entry["permissions"].present?
+        # JSON gives us strings; the Category permission resolver expects
+        # symbols (or integers).
+        category.permissions =
+          entry["permissions"].transform_values { |permission| permission.to_sym }
+      end
+      if entry["customFields"].is_a?(Hash)
+        entry["customFields"].each { |field, value| category.custom_fields[field] = value }
+      end
+
+      category.save!
+      position = entry["position"]
+      category.move_to(position.to_i) if !position.nil? && category.position != position.to_i
+      mute_category_for_all_users(category) if entry["muteForAllUsers"]
+      by_key[key] = category if key.present?
+    rescue StandardError => e
+      warn "liuxu:categories could not reconcile #{name.presence || key}: #{e.class}: #{e.message}"
+    end
+
+    entries.each do |entry|
+      parent_key = entry["parent"].to_s
+      next if parent_key.empty?
+
+      category = by_key[entry["key"].to_s]
+      parent = by_key[parent_key]
+      next unless category && parent
+
+      category.update!(parent_category_id: parent.id) if category.parent_category_id != parent.id
+    rescue StandardError => e
+      warn "liuxu:categories could not nest #{entry["key"]}: #{e.class}: #{e.message}"
+    end
+  end
+
+  # Site settings declared in Nix are defaults; a database override would win
+  # over them.  Drop those overrides so the Nix expression stays authoritative.
+  def reconcile_site_settings(manifest)
+    names =
+      manifest
+        .values
+        .flat_map { |settings| settings.is_a?(Hash) ? settings.keys : [] }
+        .map(&:to_s)
+        .uniq
+
+    names.each do |name|
+      next if !SiteSetting.has_setting?(name)
+
+      SiteSetting.remove_override!(name)
+    end
+  end
+
+  def mute_category_for_all_users(category)
+    level = CategoryUser.notification_levels[:muted]
+
+    User.where("id > 0").find_each do |user|
+      CategoryUser.set_notification_level_for_category(user, level, category.id)
+    end
+  rescue StandardError => e
+    warn "liuxu:categories could not mute #{category.slug.presence || category.name} for all users: #{e.class}: #{e.message}"
+  end
+
+  # Custom user fields are matched by their display name, which is stable in
+  # this repository and lets the existing hand-created fields be adopted.
+  def reconcile_user_fields(manifest)
+    Array(manifest["fields"]).each do |entry|
+      name = entry["name"].to_s
+      next if name.empty?
+
+      field = UserField.find_by(name: name) || UserField.new(name: name)
+      attributes = {
+        description: entry["description"],
+        field_type: entry["type"],
+        requirement: entry["requirement"],
+        editable: entry["editable"],
+        show_on_profile: entry["showOnProfile"],
+        show_on_user_card: entry["showOnUserCard"],
+        show_on_signup: entry["showOnSignup"],
+        searchable: entry["searchable"],
+        position: entry["position"],
+      }.compact
+      field.assign_attributes(attributes)
+
+      field.user_field_options.destroy_all if field.persisted?
+      Array(entry["options"]).each { |value| field.user_field_options.build(value: value) }
+
+      field.save!
+    rescue StandardError => e
+      warn "liuxu:user_fields could not reconcile #{name.presence || entry["key"]}: #{e.class}: #{e.message}"
+    end
+  end
+end
+
 namespace :liuxu do
-  desc "Publish the configured avatar and custom emoji"
+  desc "Publish the configured avatar, custom emoji, user fields and categories"
   task setup: :environment do
     Rake::Task["liuxu:avatar"].invoke
     Rake::Task["liuxu:emoji"].invoke
+    Rake::Task["liuxu:site_settings"].invoke
+    Rake::Task["liuxu:user_fields"].invoke
+    Rake::Task["liuxu:categories"].invoke
   end
 
   desc "Publish the configured default avatar"
@@ -178,5 +315,38 @@ namespace :liuxu do
   rescue StandardError => e
     # Custom emoji are cosmetic; never block the service from starting.
     warn "liuxu:emoji failed to reconcile custom emoji: #{e.class}: #{e.message}"
+  end
+
+  desc "Drop database overrides for site settings declared in Nix"
+  task site_settings: :environment do
+    manifest_path = ENV["LIUXU_SITE_SETTINGS_MANIFEST"].to_s
+    next if manifest_path.empty? || !File.exist?(manifest_path)
+
+    LiuxuReconcile.reconcile_site_settings(JSON.parse(File.read(manifest_path)))
+  rescue StandardError => e
+    # A stale override must not prevent the forum from starting.
+    warn "liuxu:site_settings failed to reconcile site settings: #{e.class}: #{e.message}"
+  end
+
+  desc "Reconcile the configured custom user fields"
+  task user_fields: :environment do
+    manifest_path = ENV["LIUXU_USER_FIELDS_MANIFEST"].to_s
+    next if manifest_path.empty? || !File.exist?(manifest_path)
+
+    LiuxuReconcile.reconcile_user_fields(JSON.parse(File.read(manifest_path)))
+  rescue StandardError => e
+    # A broken profile field must not prevent the forum from starting.
+    warn "liuxu:user_fields failed to reconcile user fields: #{e.class}: #{e.message}"
+  end
+
+  desc "Reconcile the configured categories"
+  task categories: :environment do
+    manifest_path = ENV["LIUXU_CATEGORIES_MANIFEST"].to_s
+    next if manifest_path.empty? || !File.exist?(manifest_path)
+
+    LiuxuReconcile.reconcile_categories(JSON.parse(File.read(manifest_path)))
+  rescue StandardError => e
+    # A broken category definition must not prevent the forum from starting.
+    warn "liuxu:categories failed to reconcile categories: #{e.class}: #{e.message}"
   end
 end

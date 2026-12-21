@@ -13,11 +13,10 @@ stdenvNoCC.mkDerivation {
   installPhase = ''
     runHook preInstall
 
-    mkdir -p $out/lib/tasks
+    mkdir -p $out/lib/tasks $out/assets
     cp plugin.rb $out/plugin.rb
     cp lib/tasks/liuxu.rake $out/lib/tasks/liuxu.rake
-    mkdir -p $out/assets/stylesheets
-    cp assets/stylesheets/common.scss $out/assets/stylesheets/common.scss
+    cp -r assets/. $out/assets/
 
     runHook postInstall
   '';

@@ -18,6 +18,15 @@ A NixOS configuration flake for personal machines, using flake-parts, a strict
 directory = option-path module convention, and a custom switch system for
 enabling features across NixOS / home-manager / nix-on-droid scopes.
 
+## Glossary (owner shorthand)
+
+| Term | Meaning |
+| --- | --- |
+| `dscs` | Discourse |
+| `c10y` | Continuwuity |
+| `mk` | Misskey |
+| `mtx` | Matrix |
+
 ## Git workflow (HARD RULES)
 
 1. **Never commit on `main`.** `main` is protected by policy.
@@ -273,6 +282,14 @@ the failure is known to be unrelated.
   a generic module under `nixos/`, `home/`, or `system/`, then configure it (or
   default-enable it) from the device layer. Do not fill the device layer with
   raw upstream options (`services.*`, `programs.*`, `nixpkgs.*`, ...).
+- **Service configuration is declarative-first.** Configure services (including
+  Discourse site settings and plugin policy) in Nix under the owning module or
+  device, not only through an admin UI or imperative CLI. When a service lacks
+  a declarative knob for a required behaviour, add a module option or plugin so
+  it is reconciled at start-up instead of documenting a manual step. Database
+  overrides for site settings declared in Nix are removed at start-up so the
+  Nix value wins; data-bearing rows such as categories and custom user fields
+  are adopted or reconciled rather than deleted.
 - **Vaultix host-independent settings live under `nixos/`.** The persisted host
   key path (`hostKeys`) is shared by regular hosts and belongs in
   `nixos/vaultix`; only the host-specific `hostPubkey` stays in `devices/<host>/`.

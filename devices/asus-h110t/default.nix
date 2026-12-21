@@ -224,11 +224,15 @@
               site_description = "Project ReLight 是一个女性倾向跨性别者社区";
               title = "Project ReLight";
             };
+            security = {
+              enforce_second_factor_on_external_auth = false;
+            };
             uncategorized = {
               default_composer_category = "4";
               enable_site_owner_onboarding = false;
             };
             user_preferences = {
+              default_categories_muted = "6";
               default_email_digest_frequency = 0;
               default_email_level = 2;
               default_email_messages_level = 2;
@@ -242,6 +246,84 @@
             };
           };
         };
+        categories = {
+          general = {
+            name = "公开区";
+            slug = "public";
+            color = "25AAE2";
+            textColor = "FFFFFF";
+            styleType = "emoji";
+            emoji = "blue_book";
+            description = "这里是公开区，是所有人都能看到的分区，包括<strong>未注册用户</strong>，即<strong>游客</strong>，甚至是搜索引擎或者<strong>其它网络爬虫</strong>，所以请注意隐私，避免泄漏。";
+            position = 3;
+            customFields.has_chat_enabled = true;
+          };
+          recycle-bin = {
+            name = "回收站";
+            slug = "recycle";
+            parent = "staff";
+            color = "0088CC";
+            textColor = "FFFFFF";
+            styleType = "emoji";
+            icon = "square-full";
+            emoji = "recycling_symbol";
+            description = "这里是回收站，站务版的子分区，和站务版一样，仅版主和管理员可见，一些不宜公开、有争议、有必要留以审计的帖子可被移动至此。";
+            position = 5;
+            permissions = {
+              "管理人员" = "full";
+            };
+            muteForAllUsers = true;
+          };
+          site-feedback = {
+            name = "站点反馈";
+            slug = "feedback";
+            color = "808281";
+            textColor = "FFFFFF";
+            styleType = "emoji";
+            emoji = "open_mailbox_with_raised_flag";
+            description = "这是站点反馈与公告板块，您可在此反馈、讨论站点问题，我们也会在此发布站点相关公告。";
+            position = 1;
+          };
+          staff = {
+            name = "站务版";
+            slug = "staff";
+            color = "E45735";
+            textColor = "FFFFFF";
+            styleType = "emoji";
+            emoji = "shield";
+            description = "这里是仅版主和管理员可见的站务版，可在此讨论不便公开的站务管理问题。";
+            position = 2;
+            permissions = {
+              "管理人员" = "full";
+            };
+            customFields.has_chat_enabled = true;
+          };
+          tutorial = {
+            name = "站点知识";
+            slug = "tutorial";
+            parent = "site-feedback";
+            color = "808281";
+            textColor = "FFFFFF";
+            styleType = "emoji";
+            emoji = "blue_book";
+            description = "这里是站点知识，收录论坛使用指南、常见问题与教程。";
+            position = 6;
+          };
+          users = {
+            name = "用户区";
+            slug = "userland";
+            color = "0088CC";
+            textColor = "FFFFFF";
+            styleType = "emoji";
+            icon = "square-full";
+            emoji = "hugs";
+            description = "这里是用户区，是只有已注册的用户才能访问的分区，有一定的隐私性和安全性，可防止内容被恶意网络爬虫等工具访问。";
+            position = 4;
+            permissions = {
+              trust_level_0 = "full";
+            };
+          };
+        };
         smtp = {
           serverAddress = "smtp.resend.com";
           # The anytls VPS blocks outbound 587 and 465, so use Resend's
@@ -250,6 +332,11 @@
           username = "resend";
           passwordFile = config.vaultix.secrets."discourse/smtpPassword".path;
           fromAddress = "noreply@relight.lialh4.cyou";
+        };
+        userFields.pronouns = {
+          name = "人称";
+          description = "您希望别人以何种人称称呼您？";
+          position = 1;
         };
       };
       kernel.package = pkgs.cachyosKernels.linuxPackages-cachyos-latest-lto-x86_64-v3;

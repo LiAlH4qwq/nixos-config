@@ -10,6 +10,24 @@ register_asset "stylesheets/common.scss"
 
 after_initialize do
   module ::DiscourseLiuxu
+    MAX_CUSTOM_TITLE_LENGTH = 255
+
+    module GuardianExtension
+      # Normally only staff may grant arbitrary titles; members can only pick
+      # titles from their groups and badges.  Let every logged-in user set
+      # their own free-form title, while keeping the core rules for staff and
+      # the length/format guardrails.
+      def can_grant_title?(user, title = nil)
+        return true if super
+        return false unless user && @user == user && title.is_a?(String)
+
+        normalized = title.strip
+        return false if normalized.empty? || normalized.match?(/[\r\n]/)
+
+        normalized.length <= ::DiscourseLiuxu::MAX_CUSTOM_TITLE_LENGTH
+      end
+    end
+
     # Force every writable email preference to "off" so that only essential
     # account mail (signup, password reset, admin notices) is ever sent.
     def self.lock_email!(user_option)
@@ -35,4 +53,6 @@ after_initialize do
     # later run later, so this one still wins for brand new users.
     before_create { DiscourseLiuxu.lock_email!(self) }
   end
+
+  Guardian.prepend(::DiscourseLiuxu::GuardianExtension)
 end
