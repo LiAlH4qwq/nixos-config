@@ -8,12 +8,20 @@
   display: none;
 }
 
-// A line that contains nothing but emoji is cooked with `only-emoji` on every
-// image; core renders those at 32px.  Treat them as stickers instead: custom
-// emoji uploads are stored at 100×100, so 100px is pixel-perfect, and a post
-// whose only content is an emoji reads like an image rather than an oversized
-// glyph.  Emoji in the middle of a sentence keep the inline 1em size.
-.cooked > p img.emoji.only-emoji {
+// A paragraph that contains nothing but emoji is cooked with `only-emoji` on
+// every image.  Custom emoji (`emoji-custom`) are sticker material: uploads
+// are stored at 100×100, so 100px is pixel-perfect, and a paragraph whose only
+// content is a custom emoji reads like an image rather than an oversized
+// glyph.  Unicode emoji and custom emoji in the middle of a sentence keep the
+// inline 1em size — only a custom emoji set can become a sticker.
+//
+// The composer repeats the same shape: ProseMirror decorates an emoji-only
+// paragraph with `only-emoji` directly on the image, and the Markdown preview
+// holds cooked HTML without the `cooked` class.  Both should preview the
+// sticker exactly as it will be posted.
+.cooked > p img.emoji.emoji-custom.only-emoji,
+.ProseMirror p img.emoji.emoji-custom.only-emoji,
+.d-editor-preview > p img.emoji.emoji-custom.only-emoji {
   width: 100px;
   height: 100px;
   margin: 0.2em 0;
@@ -21,7 +29,7 @@
 }
 
 // Chat bubbles are narrower, so stickers stay smaller there.
-.chat-cooked > p img.emoji.only-emoji {
+.chat-cooked > p img.emoji.emoji-custom.only-emoji {
   width: 64px;
   height: 64px;
 }
@@ -32,6 +40,15 @@
 .emoji-picker .emoji-picker__sections .emoji {
   width: 32px;
   height: 32px;
+}
+
+// Sticker-capable custom emoji get a real preview in the picker, so the image
+// can be recognised before it is chosen.  Scope this to the section bodies:
+// the section nav reuses `.emoji` at 18px for each group's first emoji.
+.emoji-picker__section-emojis .emoji[src*="/uploads/"],
+.emoji-picker__section.filtered .emoji[src*="/uploads/"] {
+  width: 64px;
+  height: 64px;
 }
 
 // Members get the free-form title field rendered by the connector instead of

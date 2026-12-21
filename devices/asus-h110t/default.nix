@@ -157,6 +157,10 @@
               label = "初音未来2024";
               source = ../../assets/emoji/miku2024;
             };
+            prts = {
+              label = "普瑞赛斯";
+              source = ../../assets/emoji/prts;
+            };
             tuanzi = {
               label = "喵喵团子";
               source = ../../assets/emoji/tuanzi;

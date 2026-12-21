@@ -27,6 +27,27 @@ enabling features across NixOS / home-manager / nix-on-droid scopes.
 | `mk` | Misskey |
 | `mtx` | Matrix |
 
+## Discourse stickers (`dscs`)
+
+A **sticker** is not a Discourse plugin feature; it is a rendering rule for
+custom emoji:
+
+- Only a member of a configured custom emoji set
+  (`liuxu.nixos.discourse.emoji.groups`, cooked as `img.emoji.emoji-custom`)
+  can become a sticker. Unicode/system emoji never can.
+- A custom emoji is a sticker only when it is the **sole content of its
+  paragraph** (core then adds `only-emoji`). It renders at 100px in posts, in
+  both composer modes (rich text editor and Markdown preview), and 64px in
+  chat.
+- Custom emoji mixed into a sentence stay inline at text size.
+- In the emoji picker, sticker-capable custom emoji are shown enlarged (64px)
+  so the image can be recognised before it is chosen; unicode emoji stay small.
+
+The rules live in
+`packages/discourse-liuxu/assets/stylesheets/common.scss`. Do not extend
+sticker sizing to non-custom emoji or to paragraphs that contain anything
+besides the emoji.
+
 ## Git workflow (HARD RULES)
 
 1. **Never commit on `main`.** `main` is protected by policy.
@@ -329,14 +350,20 @@ the failure is known to be unrelated.
   MatrixRTC media on direct AAAA records or direct UDP/TCP ports; route them
   through `cloudflared` to Caddy instead (TURN-over-TLS via Caddy-L4, with the
   raw TCP path provided by Cloudflare Spectrum's virtual-network origin).
-- `https://cache.xinux.uz` returned 502 Bad Gateway (nginx) and is commented out in
-  `flake.nix` (both the substituter and its public key). A flaky substituter can still
-  make IFD builds fail (e.g. `references.nix` when forcing
-  `config.system.build.toplevel`); retry, build the specific derivation, or pass
-  `--fallback`. The authoritative verification stays the CI command:
-  `nix flake check --repair --all-systems`.
+- `nixos/uutils` sets `system.replaceDependencies.replacements`, so evaluating
+  `config.system.build.toplevel` runs the `references.nix` IFD and needs the new
+  toplevel to exist. After a change that alters a host's system derivation,
+  `nix flake check --no-build` can fail with
+  `path '...-references.nix.drv' did not exist in the store during evaluation`
+  until that host has been built; warm it with
+  `nix eval --raw .#nixosConfigurations.<host>.config.system.build.toplevel.drvPath`
+  or rely on CI. Do not mistake this for an evaluation error in the change.
 - Some eval paths are lazy: a host may evaluate for selected options while forcing
   `config.system.build.toplevel` still triggers IFD.
+- `https://cache.xinux.uz` returned 502 Bad Gateway (nginx) and is commented out in
+  `flake.nix` (both the substituter and its public key). A flaky substituter can still
+  make builds fail; retry or pass `--fallback`. The authoritative verification stays
+  the CI command: `nix flake check --repair --all-systems`.
 - A `git+` flake input with `?rev=` only resolves if that revision is reachable from
   `refs/heads/main`, because `fetchGit` does not fetch pull-request heads. Pinning a PR
   head that later gets updated or rebased breaks CI (fresh store) with `Cannot find Git
