@@ -1,5 +1,5 @@
-let fish_completer = {|spans|
-    let command = ($spans
+let fish_completer = {|place|
+    let command = ($place.command
         | str replace --all '\' '\\'
         | str replace --all "'" "\\'"
         | str join ' ')

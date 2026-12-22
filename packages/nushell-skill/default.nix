@@ -1,13 +1,13 @@
 { fetchFromGitHub, stdenv }:
 stdenv.mkDerivation {
   pname = "nushell-skill";
-  version = "unreleased-2026-07-19";
+  version = "unreleased-2026-12-21";
 
   src = fetchFromGitHub {
     owner = "nushell";
     repo = "nu_scripts";
-    rev = "8311fa45e8c9d3f467fd668c7338f3e9390404bf";
-    hash = "sha256-uH3l/wwiUP2kDJe1GE9vKlkTRYG3fnaspCrDEfgeMYI=";
+    rev = "0eb1f4b0c098beb2119eb4aa8cde8cf57d07e371";
+    hash = "sha256-kQspNbb2dqGJxMUJ/Hy+BEg5+DqRyEjjupqrGTdOrRQ=";
   };
 
   dontConfigure = true;
