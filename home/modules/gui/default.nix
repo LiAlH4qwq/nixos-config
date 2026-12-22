@@ -26,7 +26,7 @@
       home = {
         sessionVariables = {
           NIXOS_OZONE_WL = 1;
-          SSH_AUTH_SOCK = "~/.bitwarden-ssh-agent.sock";
+          SSH_AUTH_SOCK = "\${HOME}/.bitwarden-ssh-agent.sock";
         };
         # These programs hasn't been availible as programs config. :(
         packages = with pkgs; [

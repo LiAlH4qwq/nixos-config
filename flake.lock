@@ -76,11 +76,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797932762,
-        "narHash": "sha256-c/1vjSblfuuX67NyCayPakIr8nQx5r+qsZ89AyQndAs=",
+        "lastModified": 1797950425,
+        "narHash": "sha256-L1euIbpB/E7zBVJUfAbq6hmtiMlMNHHgrYbC0Xrm1aY=",
         "owner": "crychic-dev",
         "repo": "crychic",
-        "rev": "f9f092939a28fd2ec020f7b56b04ef26e934ae3c",
+        "rev": "43bd20b9b207f05e55cd46c5425d7c8f480de376",
         "type": "github"
       },
       "original": {
@@ -254,11 +254,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797867218,
-        "narHash": "sha256-Ci5QAo6LvryVDywgBlRo+aju98Dt/M+FpfQ5dsBlz18=",
+        "lastModified": 1797941103,
+        "narHash": "sha256-OW6qQDxK231vj4vWTdzjALpLb1+AJEDwI7y1heZjrD8=",
         "owner": "nix-community",
         "repo": "lanzaboote",
-        "rev": "32be3649fde43e3d0fb8b3af9be6c4e9748f96db",
+        "rev": "1e73225196ceae53edff449505bbc29a762bf75e",
         "type": "github"
       },
       "original": {
@@ -706,11 +706,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797889189,
-        "narHash": "sha256-SS1ldorn16bp8WLPAUr4m6MqnPwLz1qlUlQrMW/uOYo=",
+        "lastModified": 1797950319,
+        "narHash": "sha256-5QRgLciHBZdeI8aZrh8bGH3T+vXz0ewcWEeT4pxlm7s=",
         "owner": "SableClient",
         "repo": "sable-next",
-        "rev": "dd130e0a225abb50e82ac2b3d5aa97c7132e6edb",
+        "rev": "e6c148fd46dae9fe34f956d7e16e75c5b82b4403",
         "type": "github"
       },
       "original": {

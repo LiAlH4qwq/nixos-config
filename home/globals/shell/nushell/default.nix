@@ -2,7 +2,10 @@
   here = { };
   programs.nushell = {
     enable = true;
-    loadSessionVariables = false;
+    # home.stateVersion is 25.11, where Home Manager still defaults this to
+    # false. Without it env.nu never sources hm-session-vars.sh, so variables
+    # such as SSH_AUTH_SOCK and STARSHIP_CONFIG are missing from nushell.
+    loadSessionVariables = true;
     settings.show_banner = false;
     extraConfig = ''
       source ${./completion-menu.nu}

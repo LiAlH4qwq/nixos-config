@@ -328,6 +328,29 @@ the failure is known to be unrelated.
   (Quotes are still required for names with `/`, `.`, `+`, spaces, or leading digits.)
 - Prefer `lib`/`builtins` helpers and the existing combinators over ad-hoc code.
 
+## Shell environment
+
+- User fish is configured by Home Manager (`programs.fish.enable` in `home/`),
+  together with nushell, so both source `hm-session-vars*.{sh,fish}` normally.
+- `home.sessionVariables` values are written to `hm-session-vars.sh` inside
+  double quotes. Use `$HOME` (escaped as `\${HOME}` in Nix), never `~`, for path
+  values: a quoted `~` is not expanded.
+- Nushell sources Home Manager session variables only when
+  `programs.nushell.loadSessionVariables` is true. `home.stateVersion = "25.11"`
+  makes the default false, so set it explicitly.
+
+## Rejected patterns (sucks)
+
+- Do not add per-shell fallbacks for environment variables when the Home
+  Manager `programs.nushell` and `programs.fish` modules can carry
+  `home.sessionVariables` directly. Configure the Home Manager shell modules
+  first; add a fish `conf.d` fragment, nushell `extraEnv`, systemd override, or
+  similar second layer only after that has been shown not to work.
+- Do not put one-off application data migrations or recovery steps in the Nix
+  configuration. Configuration describes the steady state; perform a one-time
+  migration or repair by hand, then let the app's own persisted database be the
+  source of truth.
+
 ## Environment rules
 
 - **Never** install software imperatively (`nix profile`, `nix-env`, `pip install`).
