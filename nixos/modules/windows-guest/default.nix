@@ -21,6 +21,14 @@
         "xe.max_vfs=1"
       ];
       preservation.preserveAt.persist.directories = [ "/var/lib/libvirt" ];
+
+      # libvirtd has Wants=systemd-machined.service, so a client connecting
+      # to libvirtd.socket while switch-to-configuration is restarting
+      # systemd-machined can start the service directly and make the socket
+      # unit fail with "Socket service systemd-machined.service already
+      # active". Skip restarting it on switch; it picks up new unit files on
+      # the next boot.
+      systemd.services.systemd-machined.unitConfig.X-RestartIfChanged = false;
     };
   };
 }

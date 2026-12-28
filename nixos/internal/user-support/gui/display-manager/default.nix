@@ -1,14 +1,11 @@
 {
   config,
-  inputs,
   lib,
   pkgs,
   root,
   ...
 }:
 {
-  imports = [ inputs.noctalia-greeter.nixosModules.default ];
-
   here = {
     switch =
       let

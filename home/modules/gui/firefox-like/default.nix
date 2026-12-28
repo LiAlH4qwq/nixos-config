@@ -14,6 +14,8 @@
         # Network Access checks mistake for local/private network targets and
         # block or prompt unexpectedly. Disable LNA for both Firefox and Zen.
         settings."network.lna.enabled" = false;
+        # Use Kiss Translator instead of the browser's built-in translation UI.
+        settings."browser.translations.enable" = false;
         search = {
           force = true;
           default = "ddg";
@@ -121,6 +123,7 @@
         extensions.packages = with pkgs.firefox-addons; [
           #onepassword-password-manager
           bitwarden
+          kiss-translator
         ];
       };
     in

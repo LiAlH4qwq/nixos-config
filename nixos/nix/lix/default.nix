@@ -1,4 +1,5 @@
-{ inputs, ... }: {
+{ inputs, ... }:
+{
   here = { };
-  imports = [ inputs.lix-module.nixosModules.default ];
+  imports = [ inputs.lix.nixosModules.default ];
 }

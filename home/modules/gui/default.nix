@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   osConfig,
   pkgs,
@@ -42,6 +43,20 @@
           telegram-desktop # Telegram
         ];
       };
+
+      # The SSH agent (SSH_AUTH_SOCK below) is served by the Bitwarden
+      # desktop app, so it has to be running in the session to accept requests.
+      liuxu.home.gui.wm.autostart = [
+        "bitwarden"
+        [ (lib.getExe pkgs.disable-dwt-in-hsr) ]
+        [
+          (lib.getExe (
+            pkgs.xwayland-xft-dpi.override {
+              textScale = config.liuxu.home.gui.a11y.textScale;
+            }
+          ))
+        ]
+      ];
 
       liuxu.home.preservation = {
         directories = [

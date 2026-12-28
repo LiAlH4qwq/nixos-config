@@ -169,7 +169,7 @@
         ThreadingHTTPServer(("127.0.0.1", ${toString rtcShimPort}), Handler).serve_forever()
       '';
 
-      sable = inputs.sable.packages.${pkgs.stdenv.hostPlatform.system}.sable.override {
+      sable = pkgs.sable-next.override {
         conf = {
           defaultHomeserver = 0;
           homeserverList = [ matrixHost ];

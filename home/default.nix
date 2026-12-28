@@ -1,4 +1,5 @@
 {
+  inputs,
   lib,
   osConfig,
   pkgs,
@@ -16,6 +17,7 @@
         };
     in
     [
+      inputs.tessera.homeModules.default
       (tree [ "cloudflare-cli" ] ./cloudflare-cli)
       (tree [ "git" ] ./git)
       (tree [ "flatpak" ] ./flatpak)

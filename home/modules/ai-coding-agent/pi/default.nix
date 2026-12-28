@@ -42,6 +42,13 @@
               ];
             };
           };
+          pi-coding-agent-models = {
+            target = ".pi/agent/models.json";
+            text = builtins.toJSON {
+              "$schema" = "https://pi.dev/schemas/models.schema.json";
+              providers.commandcode.modelOverrides."deepseek/deepseek-v4.1-flash".contextWindow = 500000;
+            };
+          };
         };
       };
 

@@ -16,42 +16,56 @@
         default = "";
         example = lib.kdl.formats.v1 (with lib.kdl.extras.niri; [ (input [ disable-power-key-handling ]) ]);
         description = desc ''
-          Niri settings in kdl.
+          Extra niri settings in KDL, included after tessera's generated config.
         '';
       };
     apply = {
-      xdg.configFile.niri-settings = {
-        target = "niri/config.kdl";
-        text = config.liuxu.home.gui.niri.settings;
+      tessera.niri.enable = true;
+      tessera.settings = {
+        appearance.prefer_no_csd = true;
+        hotkey_overlay.skip_at_startup = true;
+        layout.empty-workspace-above-first = true;
+        overview.backdrop-color = "#faf4ed";
+        input = {
+          disable-power-key-handling = true;
+          touchpad = {
+            tap = true;
+            natural_scroll = true;
+          };
+        };
       };
-      liuxu.home.gui.niri.settings = lib.kdl.formats.v1 (
-        with lib.kdl.extras.niri;
+      tessera.niri.includes =
+        let
+          niri = lib.kdl.extras.niri;
+          writeKdl = name: nodes: toString (pkgs.writeText name (lib.kdl.formats.v1 nodes));
+        in
         [
-          (spawn-at-startup (lib.getExe pkgs.disable-dwt-in-hsr))
-          (xwayland-satellite [
-            (path "${pkgs.xwayland-satellite}/bin/xwayland-satellite")
-          ])
-          (spawn-at-startup (
-            lib.getExe (
-              pkgs.xwayland-xft-dpi.override {
-                textScale = config.liuxu.home.gui.a11y.textScale;
-              }
-            )
-          ))
-          prefer-no-csd
-          (hotkey-overlay [ skip-at-startup ])
-          (layout [ empty-workspace-above-first ])
-          (overview [ (backdrop-color "#faf4ed") ])
-          (input [
-            disable-power-key-handling
-            (touchpad [
-              tap
-              natural-scroll
-            ])
-          ])
-          (include { optional = true; } "~/.config/niri/disable-dwt-in-hsr.kdl")
+          {
+            optional = false;
+            source = writeKdl "niri-xwayland-satellite.kdl" [
+              (niri.xwayland-satellite [
+                (niri.path "${pkgs.xwayland-satellite}/bin/xwayland-satellite")
+              ])
+            ];
+          }
+          {
+            optional = false;
+            source = writeKdl "niri-resize-keybinds.kdl" [
+              (niri.binds [
+                (niri.n "Mod+Equal" [ (niri.set-column-width "+5%") ])
+                (niri.n "Mod+Minus" [ (niri.set-column-width "-5%") ])
+              ])
+            ];
+          }
+          {
+            optional = true;
+            source = "~/.config/niri/disable-dwt-in-hsr.kdl";
+          }
         ]
-      );
+        ++ lib.optional (config.liuxu.home.gui.niri.settings != "") {
+          optional = false;
+          source = toString (pkgs.writeText "niri-extra-settings.kdl" config.liuxu.home.gui.niri.settings);
+        };
     };
   };
 }

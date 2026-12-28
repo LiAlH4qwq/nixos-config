@@ -30,6 +30,9 @@
               name = "gh-${pkgs.gh.version}";
               paths = [ pkgs.gh ];
               nativeBuildInputs = [ pkgs.makeWrapper ];
+              meta = pkgs.gh.meta // {
+                mainProgram = "gh";
+              };
               postBuild = ''
                 wrapProgram $out/bin/gh --run ${lib.escapeShellArg ''
                   if [ -z "''${GH_TOKEN:-}" ] && [ -r ${envFile} ]; then

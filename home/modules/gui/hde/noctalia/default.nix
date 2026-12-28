@@ -1,6 +1,5 @@
 {
   config,
-  inputs,
   lib,
   pkgs,
   root,
@@ -8,9 +7,6 @@
 }:
 {
   here = { };
-  imports = [
-    inputs.noctalia.homeModules.default
-  ];
 
   config = lib.mkIf config.liuxu.home.internal.final.gui.enable {
     programs.noctalia = {

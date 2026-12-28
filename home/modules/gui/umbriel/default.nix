@@ -1,28 +1,37 @@
 {
   config,
-  inputs,
   lib,
   pkgs,
   ...
 }:
 {
-  imports = [ inputs.umbriel.homeModules.default ];
-
   here = {
     switch.generate = true;
-    apply.programs.umbriel = {
-      enable = true;
-      settings = {
-        input =
-          let
-            pointing = {
-              natural_scroll = true;
-            };
-          in
-          {
-            mouse = pointing;
-            touchpad = pointing;
-          };
+    options.settings =
+      let
+        desc = lib.liuxu.mkHomeDesc;
+      in
+      lib.mkOption {
+        type = (pkgs.formats.toml { }).type;
+        default = { };
+        description = desc ''
+          Umbriel-specific TOML overrides merged into tessera.umbriel.settings.
+        '';
+      };
+    apply = {
+      tessera.umbriel.enable = true;
+      tessera.settings = {
+        input.touchpad.natural_scroll = true;
+        layout.empty-workspace-above-first = true;
+      };
+      tessera.umbriel.includes = [
+        {
+          optional = true;
+          source = "~/.config/umbriel/disable-dwt-in-hsr.toml";
+        }
+      ];
+      liuxu.home.gui.umbriel.settings = {
+        input.mouse.natural_scroll = true;
         appearance =
           let
             fontSize = builtins.floor (config.liuxu.home.gui.a11y.textScale * 10 + 0.5);
@@ -31,18 +40,11 @@
             title_bar.font = "sans ${fontSize}";
             tab_bar.font = "sans ${fontSize}";
           };
-        general = {
-          show_cheatsheet = false;
-          autostart = [
-            (lib.getExe pkgs.disable-dwt-in-hsr)
-            (lib.getExe (
-              pkgs.xwayland-xft-dpi.override {
-                textScale = config.liuxu.home.gui.a11y.textScale;
-              }
-            ))
-          ];
+        general.show_cheatsheet = false;
+        keybinds = {
+          "Mod+Equal" = "window-modify-width-right 0.05";
+          "Mod+Minus" = "window-modify-width-right -0.05";
         };
-        workspaces.empty_above = true;
         window_rule = [
           {
             # The Waydroid toplevel is created by the container's HWC service
@@ -61,15 +63,8 @@
             focus_on_activate = true;
           }
         ];
-        keybinds = {
-          "Mod+Equal" = "window-modify-width-right 0.05";
-          "Mod+Minus" = "window-modify-width-right -0.05";
-          "Mod+M" = "window-toggle-maximize";
-          "Mod+F" = "window-toggle-floating";
-        };
-        # Optional import still unsupported in this version.
-        include.optional.files = [ "~/.config/umbriel/disable-dwt-in-hsr.toml" ];
       };
+      tessera.umbriel.settings = config.liuxu.home.gui.umbriel.settings;
     };
   };
 }

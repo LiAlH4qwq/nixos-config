@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }:
 let
@@ -87,6 +88,26 @@ let
         }
       ];
       description = desc "Keybinds that close a window.";
+    };
+    window-toggle-floating = {
+      args = { };
+      example = [
+        {
+          mod = "Mod";
+          key = "F";
+        }
+      ];
+      description = desc "Keybinds that toggle whether the window floats.";
+    };
+    window-toggle-maximize = {
+      args = { };
+      example = [
+        {
+          mod = "Mod";
+          key = "M";
+        }
+      ];
+      description = desc "Keybinds that toggle whether the window is maximized.";
     };
     execr = {
       args = {
@@ -177,6 +198,39 @@ let
     };
   };
   types = builtins.attrNames schema;
+
+  tesseraKeybind =
+    e:
+    let
+      chord = "${if e.mod == [ ] then "" else "${e.mod |> builtins.concatStringsSep "+"}+"}${e.key}";
+      actions =
+        if e.type == "window-close" then
+          if e.args.force then { spawn = lib.getExe pkgs.kill-focused-window; } else { window-close = { }; }
+        else if e.type == "window-toggle-floating" then
+          { window-toggle-floating = { }; }
+        else if e.type == "window-toggle-maximize" then
+          { window-toggle-maximize = { }; }
+        else if e.type == "execr" then
+          { spawn = lib.escapeShellArgs e.args.cmd; }
+        else if e.type == "workspace-focus" then
+          { workspace-switch = e.args.id; }
+        else if e.type == "window-move-to-workspace" then
+          { window-move-to-workspace = e.args.id; }
+        else if e.type == "column-focus" then
+          {
+            window-focus = if e.args.direction == "left" then "Left" else "Right";
+          }
+        else
+          throw "Unreachable";
+    in
+    {
+      name = chord;
+      value = {
+        inherit actions;
+        allow-when-locked = e.opts.lock;
+        repeat = e.opts.repeat;
+      };
+    };
 in
 {
   here = { };
@@ -236,6 +290,18 @@ in
             args.force = true;
           }
         ];
+        window-toggle-floating = [
+          {
+            key = "F";
+            mod = "Mod";
+          }
+        ];
+        window-toggle-maximize = [
+          {
+            key = "M";
+            mod = "Mod";
+          }
+        ];
         execr = [
           {
             key = "Escape";
@@ -291,5 +357,7 @@ in
           });
       };
     };
+    tessera.settings.keybinds =
+      config.liuxu.home.internal.gui.wm.keybinds |> map tesseraKeybind |> builtins.listToAttrs;
   };
 }

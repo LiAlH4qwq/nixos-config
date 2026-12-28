@@ -1,6 +1,6 @@
 # Sable Next, a Matrix client.
 # Source: https://github.com/SableClient/sable-next
-{ inputs, pkgs, ... }:
+{ pkgs, ... }:
 {
   here = {
     switch = {
@@ -9,9 +9,7 @@
       premise = [ "gui" ];
     };
     apply = {
-      home.packages = [
-        inputs.sable.packages.${pkgs.stdenv.hostPlatform.system}.sable-desktop
-      ];
+      home.packages = [ pkgs.sable-next-desktop ];
 
       # Electron keeps the login (localStorage/IndexedDB) and the desktop
       # settings in userData, and the native core keeps its database in the

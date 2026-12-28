@@ -130,7 +130,7 @@
         |> lib.mkAfter;
     }
     {
-      programs.umbriel.settings.output.eDP-1.scale = 2;
+      liuxu.home.gui.umbriel.settings.output.eDP-1.scale = 2;
     }
   ];
 

@@ -153,7 +153,9 @@ in
                 models."deepseek/deepseek-v4.1-flash" = {
                   name = "DeepSeek V4.1 Flash (Command Code)";
                   limit = {
-                    context = 1000000;
+                    # dsv41f (DeepSeek V4.1 Flash latest) becomes unreliable
+                    # near its full 1M window; cap the effective context at 50%.
+                    context = 500000;
                     output = 65536;
                   };
                   capabilities = {

@@ -98,6 +98,10 @@ in
   inputs = {
     systems.url = "github:nix-systems/default-linux";
     nix-kdl.url = "github:Lhcfl/nix-kdl";
+    tessera = {
+      url = "github:Lhcfl/tessera";
+      inputs.nix-kdl.follows = "nix-kdl";
+    };
     nix-tree-modules = {
       url = "github:LiAlH4qwq/nix-tree-modules";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -111,16 +115,7 @@ in
       # revision, so an upstream commit changes the archive while the lock
       # keeps the old narHash, and every evaluation then fails.
       url = "git+https://git.lix.systems/lix-project/lix";
-      flake = false;
-    };
-    lix-module = {
-      url = "git+https://git.lix.systems/lix-project/nixos-module";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        lix.follows = "lix";
-        flake-utils.follows = "flake-utils";
-        flakey-profile.follows = "";
-      };
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     flake-utils = {
       url = "github:numtide/flake-utils";
@@ -171,25 +166,6 @@ in
     home-manager = {
       url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
-    };
-    noctalia = {
-      url = "github:noctalia-dev/noctalia";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    noctalia-greeter = {
-      url = "github:noctalia-dev/noctalia-greeter";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    xdg-desktop-portal-umbriel = {
-      url = "github:noctalia-dev/xdg-desktop-portal-umbriel";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    umbriel = {
-      url = "git+https://github.com/noctalia-dev/umbriel";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        xdg-desktop-portal-umbriel.follows = "xdg-desktop-portal-umbriel";
-      };
     };
     firefox-addons = {
       url = "gitlab:rycee/nur-expressions?dir=pkgs/firefox-addons";

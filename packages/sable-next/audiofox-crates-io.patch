@@ -1,0 +1,33 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index ff1914d..fbd4c04 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -753,12 +753,14 @@ checksum = "1505bd5d3d116872e7271a6d4e16d81d0c8570876c8de68093a09ac269d8aac0"
+ [[package]]
+ name = "audiofox"
+ version = "1.1.0"
+-source = "git+https://codeberg.org/eleboucher/audiofox?rev=c2ea2b52f716ccab8494367d2bfe45fbf8190377#c2ea2b52f716ccab8494367d2bfe45fbf8190377"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "cc43f2863de5b42b963f2f6260ed4909ebe12e4a7198da8202c11b92ef39b0da"
+ dependencies = [
+  "anyhow",
+  "block2",
+  "cfg-if",
+  "dispatch2",
++ "hashbrown 0.17.2",
+  "indexmap 2.14.2",
+  "log",
+  "objc2",
+diff --git a/crates/sable-loopback/Cargo.toml b/crates/sable-loopback/Cargo.toml
+index b88864a..813d4d5 100644
+--- a/crates/sable-loopback/Cargo.toml
++++ b/crates/sable-loopback/Cargo.toml
+@@ -11,7 +11,7 @@ audiofox = ["dep:audiofox", "dep:pipewire"]
+ 
+ [dependencies]
+ log = "0.4"
+-audiofox = { version = "1.1.0", git = "https://codeberg.org/eleboucher/audiofox", rev = "c2ea2b52f716ccab8494367d2bfe45fbf8190377", optional = true }
++audiofox = { version = "=1.1.0", optional = true }
+ sysinfo = { version = "0.40.0", default-features = false, features = ["system"] }
+ 
+ [target.'cfg(target_os = "linux")'.dependencies]
