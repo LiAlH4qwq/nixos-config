@@ -370,9 +370,28 @@ the failure is known to be unrelated.
 ## Known issues
 
 - The server's public IPv6 address is blocked long-term. Do not publish TURN or
-  MatrixRTC media on direct AAAA records or direct UDP/TCP ports; route them
-  through `cloudflared` to Caddy instead (TURN-over-TLS via Caddy-L4, with the
-  raw TCP path provided by Cloudflare Spectrum's virtual-network origin).
+  MatrixRTC media on direct AAAA records or direct UDP/TCP ports from
+  `LiAlH4-Server`. The whole RTC stack runs on `LiAlH4-Bastion`
+  (`89.124.4.90`): LiveKit (UDP 50100-50200, TCP 7881), coturn TURN/TLS 5349
+  (relay range 50201-50301 on `89.124.4.90`), and `lk-jwt-service` on
+  `127.0.0.1:8081`. `livekit.lialh4.cyou` and `turn.lialh4.cyou` are direct
+  grey A records to the bastion (no Cloudflare proxy or tunnel for RTC). On
+  the bastion nginx stream listens on 443 with `ssl_preread`: SNI
+  `livekit.lialh4.cyou` goes to nginx's local TLS server on `127.0.0.1:8443`
+  (Let's Encrypt cert, webroot renewal on port 80), while the default goes to
+  sing-box's AnyTLS inbound moved to `127.0.0.1:4443` so
+  `speedtest.lialh4.cyou:443` keeps working. The livekit TLS server routes
+  `/sfu/get`, `/get_token`, `/healthz`, `/delegate_delayed_leave` to
+  lk-jwt-service and everything else to LiveKit. There is no `wg-turn` link,
+  home-side LiveKit/lk-jwt, or `cloudflared-livekit` anymore.
+- Continuwuity 26.11.1 lacks MSC4140 delayed events, so the module builds
+  Continuwuity from git main. Continuwuity does not implement MSC4195 token
+  issuance or the `url` transport field yet; the Caddy matrix vhost serves
+  `/rtc/transports` (with both `url` and `livekit_service_url`) and proxies
+  `/rtc/livekit/get_token` to the local `rtc-token-shim`, which exchanges the
+  caller's access token for an OpenID token and calls the bastion's
+  `lk-jwt-service` via `https://livekit.lialh4.cyou/get_token`. The old
+  in-house coturn/Caddy-L4/tunnel-ingress path is gone; do not reintroduce it.
 - `nixos/uutils` sets `system.replaceDependencies.replacements`, so evaluating
   `config.system.build.toplevel` runs the `references.nix` IFD and needs the new
   toplevel to exist. After a change that alters a host's system derivation,

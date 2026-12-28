@@ -30,30 +30,143 @@
       livekitHost = "livekit.${serverName}";
       turnHost = "turn.${serverName}";
       matrixPort = builtins.head cfg.settings.global.port;
+      rtcShimPort = 8090;
 
-      livekitPort = 7880;
-      livekitRtcTcpPort = 7881;
-      livekitRtcMinPort = 50100;
-      livekitRtcMaxPort = 50200;
-      livekitJwtPort = 8081;
-      coturnMinPort = livekitRtcMaxPort + 1;
-      coturnMaxPort = 65535;
-
-      certDir = "/persist/var/lib/lego-caddy";
-      certFile = "${certDir}/certificates/${serverName}.crt";
-      keyFile = "${certDir}/certificates/${serverName}.key";
-      coturnTlsDir = "/run/continuwuity-calls-coturn";
-
-      livekitKeyFile = "${config.vaultix.templates."continuwuity/livekit-key".path}";
       turnSecretContinuwuity = "${config.vaultix.templates."continuwuity/turn-secret-continuwuity".path}";
-      turnSecretCoturn = "${config.vaultix.templates."continuwuity/turn-secret-coturn".path}";
-      turnSecretLiveKit = config.vaultix.secrets."continuwuity/turnSecret".path;
 
-      stageCoturnTls = pkgs.writeShellScript "continuwuity-calls-coturn-tls" ''
-        set -eu
-        ${lib.getExe' pkgs.coreutils "install"} -d -o turnserver -g turnserver -m 0700 ${coturnTlsDir}
-        ${lib.getExe' pkgs.coreutils "install"} -o turnserver -g turnserver -m 0400 ${certFile} ${coturnTlsDir}/cert.pem
-        ${lib.getExe' pkgs.coreutils "install"} -o turnserver -g turnserver -m 0400 ${keyFile} ${coturnTlsDir}/key.pem
+      # Continuwuity 26.11.1 does not implement MSC4140 delayed events, which
+      # current MatrixRTC clients require to join calls. Build main instead.
+      continuwuityPackage = pkgs.matrix-continuwuity.overrideAttrs (old: {
+        version = "26.11.1-unstable-20261218";
+        src = pkgs.fetchgit {
+          url = "https://forgejo.ellis.link/continuwuation/continuwuity.git";
+          rev = "47256752cfe15e4a3465bd956f2f280b6a61837e";
+          hash = "sha256-khj5QEqAYdlpucz5x9TOZ9wplGSpD5QjcVs6IKWUDxk=";
+        };
+        cargoHash = "sha256-hr5QY4Z1c+0J3mgTKiSZCQkgeZNWKelA+JN+J31zDl4=";
+        buildInputs = old.buildInputs ++ [ pkgs.aws-lc ];
+      });
+
+      # MSC4195 token endpoint shim. Continuwuity main only advertises the
+      # legacy LiveKit focus; new clients ask their homeserver for the token.
+      rtcTokenShim = pkgs.writeScript "rtc-token-shim" ''
+        #!${pkgs.python3}/bin/python3
+        import json
+        import urllib.error
+        import urllib.parse
+        import urllib.request
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+        HOMESERVER = "http://127.0.0.1:${toString matrixPort}"
+        JWT_SERVICE = "https://${livekitHost}"
+        PATHS = {
+            "/_matrix/client/v1/rtc/livekit/get_token",
+            "/_matrix/client/unstable/io.element.msc4195/rtc/livekit/get_token",
+            "/_matrix/client/unstable/org.matrix.msc4195/rtc/livekit/get_token",
+        }
+
+        def call(method, url, token=None, body=None):
+            data = None
+            # Cloudflare rejects urllib's default User-Agent with error 1010.
+            headers = {
+                "User-Agent": "rtc-token-shim/1.0",
+                "Accept": "application/json",
+            }
+            if body is not None:
+                data = json.dumps(body).encode()
+                headers["Content-Type"] = "application/json"
+            if token:
+                headers["Authorization"] = "Bearer " + token
+            req = urllib.request.Request(url, data=data, headers=headers, method=method)
+            try:
+                with urllib.request.urlopen(req, timeout=15) as resp:
+                    raw = resp.read()
+                    return resp.status, json.loads(raw or b"{}")
+            except urllib.error.HTTPError as exc:
+                raw = exc.read()
+                try:
+                    obj = json.loads(raw or b"{}")
+                except Exception:
+                    obj = {"error": raw.decode(errors="replace")}
+                return exc.code, obj
+
+        class Handler(BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.1"
+
+            def log_message(self, fmt, *args):
+                return
+
+            def _json(self, status, obj):
+                data = json.dumps(obj).encode()
+                self.send_response(status)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+            def do_OPTIONS(self):
+                self.send_response(204)
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
+                self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+
+            def do_POST(self):
+                if self.path.split("?", 1)[0] not in PATHS:
+                    self._json(404, {"errcode": "M_UNRECOGNIZED", "error": "unrecognized endpoint"})
+                    return
+                auth = self.headers.get("Authorization", "")
+                if not auth.startswith("Bearer "):
+                    self._json(401, {"errcode": "M_MISSING_TOKEN", "error": "missing access token"})
+                    return
+                token = auth[len("Bearer "):]
+                try:
+                    length = int(self.headers.get("Content-Length", "0"))
+                    body = json.loads(self.rfile.read(length) or b"{}")
+                except Exception:
+                    self._json(400, {"errcode": "M_NOT_JSON", "error": "invalid JSON body"})
+                    return
+                try:
+                    status, who = call("GET", HOMESERVER + "/_matrix/client/v3/account/whoami", token)
+                    if status != 200:
+                        self._json(status, who)
+                        return
+                    user_id = who.get("user_id", "")
+                    device_id = who.get("device_id", "")
+                    if not user_id or not device_id:
+                        self._json(500, {"errcode": "M_UNKNOWN", "error": "whoami returned no user/device"})
+                        return
+                    openid_url = (
+                        HOMESERVER
+                        + "/_matrix/client/v3/user/"
+                        + urllib.parse.quote(user_id, safe="")
+                        + "/openid/request_token"
+                    )
+                    status, openid = call("POST", openid_url, token, {})
+                    if status != 200:
+                        self._json(status, openid)
+                        return
+                    payload = {
+                        "room_id": body.get("room_id", ""),
+                        "slot_id": body.get("slot_id", ""),
+                        "openid_token": openid,
+                        "member": {
+                            "id": body.get("member_id", ""),
+                            "claimed_user_id": user_id,
+                            "claimed_device_id": device_id,
+                        },
+                    }
+                    status, out = call("POST", JWT_SERVICE + "/get_token", None, payload)
+                    if status != 200 or not out.get("jwt"):
+                        self._json(status if status != 200 else 502, out)
+                        return
+                    self._json(200, {"url": out.get("url", ""), "jwt": out.get("jwt", "")})
+                except Exception as exc:
+                    self._json(502, {"errcode": "M_UNKNOWN", "error": str(exc)})
+
+        ThreadingHTTPServer(("127.0.0.1", ${toString rtcShimPort}), Handler).serve_forever()
       '';
 
       sable = inputs.sable.packages.${pkgs.stdenv.hostPlatform.system}.sable.override {
@@ -65,13 +178,13 @@
       };
     in
     lib.mkIf cfg.enable {
-      services.matrix-continuwuity.package = lib.mkDefault pkgs.matrix-continuwuity;
+      services.matrix-continuwuity.package = lib.mkDefault continuwuityPackage;
       services.matrix-continuwuity.extraEnvironment = {
         CONTINUWUITY_MATRIX_RTC__FOCI = "[{ type = \"livekit\", livekit_service_url = \"https://${livekitHost}\" }]";
         CONTINUWUITY_TURN_SECRET_FILE = turnSecretContinuwuity;
         CONTINUWUITY_TURN_TTL = "10800";
         CONTINUWUITY_TURN_URIS = builtins.toJSON [
-          "turns:${turnHost}:443?transport=tcp"
+          "turns:${turnHost}:5349?transport=tcp"
         ];
       };
 
@@ -81,113 +194,33 @@
           continuwuity = {
             hostName = matrixHost;
             extraConfig = ''
-              @matrix path /_matrix/* /_continuwuity/* /.well-known/matrix/*
-              handle @matrix {
-                reverse_proxy 127.0.0.1:${matrixPort} {
+              route {
+                @rtc_token_shim path /_matrix/client/v1/rtc/livekit/get_token /_matrix/client/unstable/io.element.msc4195/rtc/livekit/get_token /_matrix/client/unstable/org.matrix.msc4195/rtc/livekit/get_token
+                reverse_proxy @rtc_token_shim 127.0.0.1:${toString rtcShimPort}
+
+                @rtc_transports path /_matrix/client/v1/rtc/transports
+                header @rtc_transports Content-Type application/json
+                header @rtc_transports Access-Control-Allow-Origin *
+                respond @rtc_transports `{"transports":[{"type":"livekit","url":"wss://${livekitHost}","livekit_service_url":"https://${livekitHost}"}]}` 200
+
+                @rtc_transports_unstable path /_matrix/client/unstable/org.matrix.msc4143/rtc/transports
+                header @rtc_transports_unstable Content-Type application/json
+                header @rtc_transports_unstable Access-Control-Allow-Origin *
+                respond @rtc_transports_unstable `{"rtc_transports":[{"type":"livekit","url":"wss://${livekitHost}","livekit_service_url":"https://${livekitHost}"}]}` 200
+
+                @matrix path /_matrix/* /_continuwuity/* /.well-known/matrix/*
+                reverse_proxy @matrix 127.0.0.1:${matrixPort} {
                   header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
                   header_up X-Forwarded-Proto {scheme}
                 }
-              }
-              handle {
+
                 root * ${sable}
                 try_files {path} /index.html
                 file_server
               }
             '';
           };
-          livekit = {
-            hostName = livekitHost;
-            extraConfig = ''
-              @lk-jwt-service path /sfu/get* /healthz* /get_token*
-              route @lk-jwt-service {
-                reverse_proxy 127.0.0.1:${livekitJwtPort}
-              }
-              reverse_proxy 127.0.0.1:${livekitPort}
-            '';
-          };
-          # Only present so lego includes the TURN hostname in the certificate.
-          turn = {
-            hostName = turnHost;
-            extraConfig = "respond 404";
-          };
         };
-      };
-
-      services.caddy = {
-        # caddy-l4 multiplexes TURN-over-TLS by SNI on the same listener that
-        # cloudflared uses for HTTP. The origin is reached through the tunnel,
-        # never through the publicly blocked IPv6 address.
-        package = pkgs.caddy.withPlugins {
-          plugins = [ "github.com/mholt/caddy-l4@v0.1.3" ];
-          hash = "sha256-twZqaTXvLUkywYEut5nYvFM3zoXa8AotXltz+gUZV30=";
-        };
-        globalConfig = ''
-          servers {
-            listener_wrappers {
-              layer4 {
-                @turn tls sni ${turnHost}
-                route @turn {
-                  proxy 127.0.0.1:5349
-                }
-              }
-              tls
-            }
-          }
-        '';
-      };
-
-      services.coturn = {
-        enable = true;
-        realm = turnHost;
-        use-auth-secret = true;
-        static-auth-secret-file = turnSecretCoturn;
-        listening-port = 3478;
-        tls-listening-port = 5349;
-        listening-ips = [ "127.0.0.1" ];
-        relay-ips = [ "127.0.0.1" ];
-        min-port = coturnMinPort;
-        max-port = coturnMaxPort;
-        no-cli = true;
-        cert = "${coturnTlsDir}/cert.pem";
-        pkey = "${coturnTlsDir}/key.pem";
-      };
-
-      services.livekit = {
-        enable = true;
-        keyFile = livekitKeyFile;
-        settings = {
-          port = livekitPort;
-          bind_addresses = [
-            ""
-          ];
-          rtc = {
-            tcp_port = livekitRtcTcpPort;
-            port_range_start = livekitRtcMinPort;
-            port_range_end = livekitRtcMaxPort;
-            # The public IPv6 address is blocked, so clients reach the SFU
-            # through coturn/TLS. Advertise only the loopback candidate; coturn
-            # runs on the same host and relays media to it.
-            use_external_ip = false;
-            enable_loopback_candidate = true;
-            ips.includes = [ "127.0.0.1/32" ];
-            turn_servers = [
-              {
-                host = turnHost;
-                port = 443;
-                protocol = "tls";
-                secret_file = "/run/credentials/livekit.service/turn-secret";
-              }
-            ];
-          };
-          room.auto_create = false;
-        };
-      };
-
-      services.lk-jwt-service = {
-        enable = true;
-        livekitUrl = "wss://${livekitHost}";
-        keyFile = livekitKeyFile;
-        port = livekitJwtPort;
       };
 
       systemd.services = {
@@ -199,73 +232,29 @@
           ];
         };
 
-        livekit = {
-          after = [ "vaultix-activate.service" ];
-          requires = [ "vaultix-activate.service" ];
-          serviceConfig.LoadCredential = [
-            "turn-secret:${turnSecretLiveKit}"
-          ];
-          restartTriggers = [
-            config.vaultix.secrets."continuwuity/livekitKey".file
-            config.vaultix.secrets."continuwuity/turnSecret".file
-          ];
-        };
-
-        lk-jwt-service = {
-          after = [ "vaultix-activate.service" ];
-          requires = [ "vaultix-activate.service" ];
-          environment.LIVEKIT_FULL_ACCESS_HOMESERVERS = serverName;
-          restartTriggers = [
-            config.vaultix.secrets."continuwuity/livekitKey".file
-          ];
-        };
-
-        coturn = {
+        rtc-token-shim = {
+          description = "MatrixRTC MSC4195 token shim for Continuwuity";
           after = [
-            "continuwuity-calls-coturn-tls.service"
-            "vaultix-activate.service"
+            "continuwuity.service"
+            "network-online.target"
           ];
-          requires = [
-            "continuwuity-calls-coturn-tls.service"
-            "vaultix-activate.service"
-          ];
-          restartTriggers = [
-            config.vaultix.secrets."continuwuity/turnSecret".file
-          ];
-        };
-
-        continuwuity-calls-coturn-tls = {
-          description = "Stage the Caddy TLS certificate for coturn";
-          after = [ "lego-cert.service" ];
-          wants = [ "lego-cert.service" ];
-          before = [ "coturn.service" ];
+          wants = [ "network-online.target" ];
           wantedBy = [ "multi-user.target" ];
           serviceConfig = {
-            Type = "oneshot";
-            RemainAfterExit = true;
-            ExecStart = "${stageCoturnTls}";
+            ExecStart = "${rtcTokenShim}";
+            Restart = "always";
+            RestartSec = 3;
+            DynamicUser = true;
+            NoNewPrivileges = true;
           };
         };
       };
 
       vaultix = {
         secrets = {
-          "continuwuity/livekitKey" = { };
           "continuwuity/turnSecret" = { };
         };
         templates = {
-          "continuwuity/livekit-key" = {
-            owner = "root";
-            group = "root";
-            mode = "0400";
-            content = "${config.vaultix.placeholder."continuwuity/livekitKey"}\n";
-          };
-          "continuwuity/turn-secret-coturn" = {
-            owner = "turnserver";
-            group = "turnserver";
-            mode = "0400";
-            content = config.vaultix.placeholder."continuwuity/turnSecret";
-          };
           "continuwuity/turn-secret-continuwuity" = {
             owner = config.services.matrix-continuwuity.user;
             group = config.services.matrix-continuwuity.group;

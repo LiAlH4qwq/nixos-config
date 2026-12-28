@@ -146,7 +146,8 @@ in
     crychic = {
       url = "github:crychic-dev/crychic";
       inputs = {
-        nixpkgs.follows = "nixpkgs";
+        # Crychic needs fetchGoModules, which is not in the 26.11 branch.
+        nixpkgs.follows = "nixpkgs-unstable";
         flake-parts.follows = "flake-parts";
         systems.follows = "systems";
       };
