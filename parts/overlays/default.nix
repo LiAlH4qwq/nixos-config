@@ -60,6 +60,8 @@
             '';
       };
       discourse-liuxu = config.packages.discourse-liuxu;
+      fcitx5-pinyin-moegirl = config.packages.fcitx5-pinyin-moegirl;
+      fcitx5-pinyin-zhwiki = config.packages.fcitx5-pinyin-zhwiki;
       kill-focused-window = config.packages.kill-focused-window;
       nushell-skill = config.packages.nushell-skill;
       pi-catppuccin-latte = config.packages.pi-catppuccin-latte;

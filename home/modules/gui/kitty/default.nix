@@ -76,6 +76,12 @@
           active_border_color = color2;
           inactive_border_color = selection_background;
         };
+      keybindings = {
+        # OpenCode's TUI reads the clipboard itself on Ctrl+V so it can attach
+        # images. Unmap kitty's paste only while an OpenCode window is focused;
+        # the mapping in settings still handles every other program.
+        "--when-focus-on title:OpenCode ctrl+v" = "";
+      };
     };
   };
 }
