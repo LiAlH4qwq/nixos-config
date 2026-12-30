@@ -56,6 +56,7 @@
             crossSystem = prev.stdenv.hostPlatform;
           }
       );
+      activate-linux-watermark = config.packages.activate-linux-watermark;
       bottles = prev.bottles.override { removeWarningPopup = true; };
       btop-theme-rose-pine-dawn = config.packages.btop-theme-rose-pine-dawn;
       dangling-checker = config.packages.dangling-checker;
