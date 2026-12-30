@@ -76,11 +76,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798631582,
-        "narHash": "sha256-pcrBk332Ib6BFyBlmeKR+9qPViYLXjmLZ7CwSbfKSlU=",
+        "lastModified": 1798637930,
+        "narHash": "sha256-FAguLYOeL2NyBvyz8NHP/PwUsoR+xF3rXQNrkh8URGc=",
         "owner": "crychic-dev",
         "repo": "crychic",
-        "rev": "ec690ed605e371ab2f796ef83f949e3b21d3b954",
+        "rev": "4cf1398ed687ab1dba9ea01da7028ca0a75bddda",
         "type": "github"
       },
       "original": {
@@ -332,11 +332,11 @@
         "pre-commit-hooks": "pre-commit-hooks"
       },
       "locked": {
-        "lastModified": 1798491905,
-        "narHash": "sha256-6DwXW+jgst5GujA49PtMFYOL6sZeVVkWXAnC3rEBTpY=",
+        "lastModified": 1798638511,
+        "narHash": "sha256-cf2X7MSzRilMWWLox06jIF6KDEkM7E8iWG5B2RtDuv0=",
         "ref": "refs/heads/main",
-        "rev": "02216aabd3b7d41e996f199a090a832d777434ed",
-        "revCount": 19771,
+        "rev": "3ec65ecc3d5562e99a112d9c325dbca1b143d107",
+        "revCount": 19774,
         "type": "git",
         "url": "https://git.lix.systems/lix-project/lix"
       },
@@ -542,11 +542,11 @@
     },
     "nixpkgs-unstable": {
       "locked": {
-        "lastModified": 1798555731,
-        "narHash": "sha256-L3FzVy5Ykkx7hHbhPXbuKmeta08R90UNctUd+XT9ass=",
+        "lastModified": 1798613536,
+        "narHash": "sha256-rI7bDbY2rfK1YowuoHYtnbwXe7WD2nwa+HBCUgoArbw=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "6c59ec34264d197018d9025e28ee7dbfca99c74b",
+        "rev": "c844c734907996d0ba3628f9b4815934b41e6248",
         "type": "github"
       },
       "original": {
@@ -804,11 +804,11 @@
         "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1798572239,
-        "narHash": "sha256-FT49MO0uAGAI8pujcb/RH6Qpp0OAvU7eAKRO4s24aS0=",
+        "lastModified": 1798640866,
+        "narHash": "sha256-oM8lPaJrvbgd45avMoGebGKF+GMMoFgFfH6VVJbzkkc=",
         "owner": "SableClient",
         "repo": "sable-next",
-        "rev": "117eca1b2b495d6895a02fff232f95f728e83d03",
+        "rev": "3b22b929b09f0711e8e05152c712824d868adfde",
         "type": "github"
       },
       "original": {

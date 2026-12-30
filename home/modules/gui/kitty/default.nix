@@ -79,8 +79,10 @@
       keybindings = {
         # OpenCode's TUI reads the clipboard itself on Ctrl+V so it can attach
         # images. Unmap kitty's paste only while an OpenCode window is focused;
-        # the mapping in settings still handles every other program.
-        "--when-focus-on title:OpenCode ctrl+v" = "";
+        # the mapping in settings still handles every other program. OpenCode
+        # titles the window "OpenCode" until the session has a title, then
+        # switches to "OC | <session title>", so match both forms.
+        "--when-focus-on title:^OpenCode|^OC[^A-Za-z] ctrl+v" = "";
       };
     };
   };
