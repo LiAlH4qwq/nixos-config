@@ -588,6 +588,29 @@
         "type": "github"
       }
     },
+    "nur": {
+      "inputs": {
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798640008,
+        "narHash": "sha256-/fH4MkFyK2/pHqWumXxtbtgwU+YuRm+x/JmhoPe5gEA=",
+        "owner": "nix-community",
+        "repo": "NUR",
+        "rev": "aa0aecaced40fa1e46efc20eb091317f26d2b7f4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "NUR",
+        "type": "github"
+      }
+    },
     "opencode-sanitizer": {
       "inputs": {
         "flake-parts": [
@@ -740,13 +763,13 @@
         "nixos-onecloud": "nixos-onecloud",
         "nixpkgs": "nixpkgs_3",
         "nixpkgs-unstable": "nixpkgs-unstable",
+        "nur": "nur",
         "opencode-sanitizer": "opencode-sanitizer",
         "pe-key-scanner": "pe-key-scanner",
         "peer-ban-helper": "peer-ban-helper",
         "pre-commit-hooks": "pre-commit-hooks_2",
         "preservation": "preservation",
         "rust-overlay": "rust-overlay",
-        "sable": "sable",
         "systems": "systems",
         "tessera": "tessera",
         "tg-transient": "tg-transient",
@@ -772,48 +795,6 @@
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "type": "github"
-      }
-    },
-    "rust-overlay_2": {
-      "inputs": {
-        "nixpkgs": [
-          "sable",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1798101307,
-        "narHash": "sha256-haDRG2CRLc/xHMMx4mXyP+V4gugRZKQ7KT8Dy5EJBPM=",
-        "owner": "oxalica",
-        "repo": "rust-overlay",
-        "rev": "1d4d0e1bdcafcbabe88c47b106d403765008b47e",
-        "type": "github"
-      },
-      "original": {
-        "owner": "oxalica",
-        "repo": "rust-overlay",
-        "type": "github"
-      }
-    },
-    "sable": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ],
-        "rust-overlay": "rust-overlay_2"
-      },
-      "locked": {
-        "lastModified": 1798640866,
-        "narHash": "sha256-oM8lPaJrvbgd45avMoGebGKF+GMMoFgFfH6VVJbzkkc=",
-        "owner": "SableClient",
-        "repo": "sable-next",
-        "rev": "3b22b929b09f0711e8e05152c712824d868adfde",
-        "type": "github"
-      },
-      "original": {
-        "owner": "SableClient",
-        "repo": "sable-next",
         "type": "github"
       }
     },

@@ -169,13 +169,20 @@
         ThreadingHTTPServer(("127.0.0.1", ${toString rtcShimPort}), Handler).serve_forever()
       '';
 
-      sable = pkgs.sable-next.override {
-        conf = {
+      sableConfig = pkgs.writeText "sable-config.json" (
+        builtins.toJSON {
           defaultHomeserver = 0;
           homeserverList = [ matrixHost ];
           allowCustomHomeservers = true;
-        };
-      };
+        }
+      );
+      sable = pkgs.nur.repos.linyinfeng.sable-web.overrideAttrs (old: {
+        postInstall = ''
+          ${old.postInstall or ""}
+          ${pkgs.jq}/bin/jq -s '.[0] * .[1]' $out/config.json ${sableConfig} > $out/config.json.tmp
+          mv $out/config.json.tmp $out/config.json
+        '';
+      });
     in
     lib.mkIf cfg.enable {
       services.matrix-continuwuity.package = lib.mkDefault continuwuityPackage;

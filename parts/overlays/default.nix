@@ -1,7 +1,6 @@
 {
   inputs,
   lib,
-  root,
   withSystem,
   ...
 }:
@@ -23,24 +22,6 @@
           ];
         }
       );
-
-      # Sable Next pins audiofox to a Codeberg git revision, but codeberg.org
-      # answers git fetches with 504, so CI cannot vendor the dependency.
-      # Build the same crate version from crates.io instead.
-      baseSable = inputs.sable.packages.${prev.stdenv.hostPlatform.system};
-      sableSrc = prev.applyPatches {
-        name = "sable-src-audiofox-crates-io";
-        src = baseSable.sable-unwrapped.src;
-        patches = [ (root + /packages/sable-next/audiofox-crates-io.patch) ];
-      };
-      sableUnwrapped = baseSable.sable-unwrapped.overrideAttrs (old: {
-        src = sableSrc;
-        cargoDeps = prev.rustPlatform.fetchCargoVendor {
-          src = sableSrc;
-          hash = "sha256-X2e31RG82ZIiX5MLsHDBwJUwWVOu3UIlmKtpavGqnnc=";
-        };
-        pnpmDeps = old.pnpmDeps;
-      });
     in
     {
       unstable = import inputs.nixpkgs-unstable (
@@ -83,6 +64,7 @@
       fcitx5-pinyin-moegirl = config.packages.fcitx5-pinyin-moegirl;
       fcitx5-pinyin-zhwiki = config.packages.fcitx5-pinyin-zhwiki;
       kill-focused-window = config.packages.kill-focused-window;
+      nur = inputs.nur.legacyPackages.${prev.stdenv.hostPlatform.system};
       nushell-skill = config.packages.nushell-skill;
       pi-catppuccin-latte = config.packages.pi-catppuccin-latte;
       # nixos-26.11's qq points at a removed download; use the rolling source.
@@ -90,12 +72,6 @@
         inherit (final.unstable.qq) name version src;
       });
       rose-pine-gtk-theme = config.packages.rose-pine-gtk-theme;
-      sable-next = baseSable.sable.override { sable-unwrapped = sableUnwrapped; };
-      sable-next-desktop = baseSable.sable-desktop.override {
-        sable-unwrapped = sableUnwrapped;
-        src = sableSrc;
-      };
-      sable-next-unwrapped = sableUnwrapped;
       soulsteads-messaging = config.packages.soulsteads-messaging;
       waydroid-lineage-vanilla = config.packages.waydroid-lineage-vanilla;
       wechat = prev.symlinkJoin {

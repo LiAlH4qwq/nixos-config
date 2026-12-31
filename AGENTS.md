@@ -370,11 +370,6 @@ the failure is known to be unrelated.
 
 ## Known issues
 
-- Sable Next's `Cargo.lock` pins `audiofox` to a Codeberg git revision, and
-  `codeberg.org` returns HTTP 504 for git fetches, which breaks
-  `cargo-deps-vendor` in CI. `parts/overlays` patches the source to use the
-  crates.io `audiofox` 1.1.0 release instead; drop that patch once upstream
-  no longer points at Codeberg.
 - The server's public IPv6 address is blocked long-term. Do not publish TURN or
   MatrixRTC media on direct AAAA records or direct UDP/TCP ports from
   `LiAlH4-Server`. The whole RTC stack runs on `LiAlH4-Bastion`
