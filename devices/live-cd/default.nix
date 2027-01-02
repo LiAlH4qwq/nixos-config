@@ -23,19 +23,17 @@
       bluetooth.enable = true;
       brightness.enable = true;
       laptop.enable = true;
+      network.song-of-welkin-moon.enable = true;
       nix.github-access-token.enable = false;
       pin.enable = false;
       vaultix = {
-        # The live environment finds the admin SSH key on removable media.
-        hostPubkey = config.liuxu.id.lialh4.ssh.key.primary;
+        # A dedicated post-quantum age identity for the live environment lives
+        # on removable media as LIUXUTOOLS/age.key.
+        hostPubkey = ./vaultix-host.pub;
         hostKeys = [
           {
-            path = "/run/pe-key-scanner/ssh.key";
-            type = "ed25519";
-          }
-          {
-            path = "/persist/etc/ssh/ssh_host_ed25519_key";
-            type = "ed25519";
+            path = "/run/pe-key-scanner/age.key";
+            type = "age";
           }
         ];
       };
@@ -52,6 +50,10 @@
 
   services.pe-key-scanner = {
     enable = true;
+    settings = {
+      search_path = "LIUXUTOOLS/age.key";
+      output = "/run/pe-key-scanner/age.key";
+    };
     service.restartOnSuccess = [ "vaultix-activate.service" ];
   };
 

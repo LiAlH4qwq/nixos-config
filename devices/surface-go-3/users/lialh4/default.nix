@@ -1,0 +1,55 @@
+{ config, pkgs, ... }:
+{
+  environment.etc = {
+    # newuidmap/newgidmap open these with O_NOFOLLOW, so they must be real
+    # files; with system.etc.overlay the default "symlink" mode would point
+    # into the store and make rootless podman fail with ELOOP.
+    subuid = {
+      mode = "0644";
+      # newuidmap's commonio parser treats a final line without "\n" as an
+      # ENOMEM failure, so keep the trailing newline.
+      text = "lialh4:100000:65536\n";
+    };
+    subgid = {
+      mode = "0644";
+      text = "lialh4:100000:65536\n";
+    };
+  };
+
+  liuxu.nixos.users.lialh4 = {
+    id = config.liuxu.id.lialh4;
+    hashedPasswordFile = config.vaultix.secrets."users/lialh4/hashedPassword".path;
+  };
+
+  users.extraUsers.lialh4 = {
+    shell = pkgs.nushell;
+    extraGroups = [
+      "wheel"
+      "dialout"
+    ];
+  };
+
+  home-manager.users.lialh4 = {
+    liuxu.home = {
+      ai-coding-agent = {
+        opencode.enable = true;
+        pi.enable = true;
+      };
+      gui = {
+        a11y.textScale = 1.2;
+        agl.enable = true;
+        umbriel.enable = true;
+      };
+      preservation.directories = [
+        ".config/vaultix"
+        ".local/share/containers"
+        ".local/share/fonts"
+      ];
+      sdk.enable = true;
+    };
+    services.podman.enable = true;
+  };
+
+  services.libpam-pwdfile-rs.instances.pin.users.lialh4.hashedPasswordFile =
+    config.vaultix.secrets."pin/users/lialh4/hashedPassword".path;
+}

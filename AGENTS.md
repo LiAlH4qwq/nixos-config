@@ -120,6 +120,10 @@ blobs) is exempt.
 Never commit the value. Hand it over once so it can go into the password
 manager, and never print secrets from `secrets/` either.
 
+- Never reuse a human login password across machines: generate a new six-word
+  passphrase for every device. Reusing a PIN (for example the PAM/sudo PIN) across
+  devices is normal and expected.
+
 ## Repo map
 
 | Path | Purpose |

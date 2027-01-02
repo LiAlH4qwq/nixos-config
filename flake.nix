@@ -49,6 +49,7 @@ in
             hosts = {
               LiAlH4-Laptop.modules = ./devices/thinkbook-14-g4p-iap;
               LiAlH4-Server.modules = ./devices/asus-h110t;
+              LiAlH4-Surface.modules = ./devices/surface-go-3;
               # LiAlH4-Onecloud = {
               #   arch = "armv7l-linux";
               #   modules = ./devices/onecloud;

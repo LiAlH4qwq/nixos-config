@@ -31,7 +31,18 @@
         }
       ];
       liuxu.home.gui.umbriel.settings = {
-        input.mouse.natural_scroll = true;
+        input = {
+          mouse.natural_scroll = true;
+          touchpad = {
+            tap = true;
+            tap_and_drag = true;
+            drag_lock = "timeout";
+          };
+          # Touchscreens and pens are enabled by default; keep them on so a
+          # device that only has a touch panel remains usable.
+          touch.enabled = true;
+          tablet.enabled = true;
+        };
         appearance =
           let
             fontSize = builtins.floor (config.liuxu.home.gui.a11y.textScale * 10 + 0.5);
