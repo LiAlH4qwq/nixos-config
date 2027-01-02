@@ -395,7 +395,10 @@
           sslCertificate = null;
           sslCertificateKey = null;
           database.ignorePostgresqlVersion = true;
-          plugins = [ pkgs.discourse-liuxu ];
+          plugins = [
+            pkgs.discourse-liuxu
+          ]
+          ++ lib.optional config.liuxu.nixos.matrix-relay-bridge.enable pkgs.discourse-matrix-bridge;
           backendSettings.redis_port = cfg.redisPort;
           secretKeyBaseFile = config.vaultix.secrets."discourse/secretKeyBase".path;
           admin.passwordFile = config.vaultix.secrets."discourse/adminPassword".path;
@@ -436,6 +439,9 @@
           enableACME = lib.mkForce false;
           forceSSL = lib.mkForce false;
           onlySSL = lib.mkForce false;
+          extraConfig = ''
+            client_max_body_size 50m;
+          '';
         };
         liuxu.nixos.caddy = {
           enable = true;

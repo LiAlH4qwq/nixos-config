@@ -236,6 +236,7 @@
             users = {
               enable_user_status = true;
               full_name_requirement = "optional_at_signup";
+              max_username_length = 60;
               min_username_length = 1;
               unicode_usernames = true;
             };
@@ -335,6 +336,20 @@
         };
       };
       kernel.package = pkgs.cachyosKernels.linuxPackages-cachyos-latest-lto-x86_64-v3;
+      matrix-relay-bridge = {
+        enable = true;
+        matrix = {
+          homeserver = "https://matrix.lialh4.cyou";
+          userId = "@matrix-relay-bridge:lialh4.cyou";
+          roomId = "!rqA9BgleXQdP28RoiHegDm2VC_N3qhEcXfyDBmHaxDU";
+        };
+        telegram.chatId = "-1006098130097";
+        discourse = {
+          categorySlug = "userland";
+          channelName = "用户区聊天群";
+          channelSlug = "userland-chat";
+        };
+      };
       misskey = {
         enable = true;
         service = {
@@ -446,6 +461,10 @@
               group = "discourse";
               mode = "0400";
             };
+            "matrix-relay-bridge/discourse-secret" = { };
+            "matrix-relay-bridge/matrix-registration-token" = { };
+            "matrix-relay-bridge/matrix-token" = { };
+            "matrix-relay-bridge/telegram-token" = { };
             "samba/users/lialh4/password" = { };
             "soulsteads-messaging/matrix-token" = { };
             "users/lialh4/hashedPassword" = { };

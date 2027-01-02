@@ -22,9 +22,11 @@
         dangling-checker = pkgs.callPackage (root + /packages/dangling-checker) { };
         disable-dwt-in-hsr = pkgs.callPackage (root + /packages/disable-dwt-in-hsr) { };
         discourse-liuxu = pkgs.callPackage (root + /packages/discourse-liuxu) { };
+        discourse-matrix-bridge = pkgs.callPackage (root + /packages/discourse-matrix-bridge) { };
         fcitx5-pinyin-moegirl = pkgsWithUnfree.callPackage (root + /packages/fcitx5-pinyin-moegirl) { };
         fcitx5-pinyin-zhwiki = pkgs.callPackage (root + /packages/fcitx5-pinyin-zhwiki) { };
         kill-focused-window = pkgs.callPackage (root + /packages/kill-focused-window) { };
+        matrix-relay-bridge = pkgs.callPackage (root + /packages/matrix-relay-bridge) { };
         nushell-skill = pkgs.callPackage (root + /packages/nushell-skill) { };
         pi-catppuccin-latte = pkgs.callPackage (root + /packages/pi-catppuccin-latte) { };
         rose-pine-gtk-theme = pkgs.callPackage (root + /packages/rose-pine-gtk-theme) { };

@@ -61,9 +61,11 @@
             '';
       };
       discourse-liuxu = config.packages.discourse-liuxu;
+      discourse-matrix-bridge = config.packages.discourse-matrix-bridge;
       fcitx5-pinyin-moegirl = config.packages.fcitx5-pinyin-moegirl;
       fcitx5-pinyin-zhwiki = config.packages.fcitx5-pinyin-zhwiki;
       kill-focused-window = config.packages.kill-focused-window;
+      matrix-relay-bridge = config.packages.matrix-relay-bridge;
       nur = inputs.nur.legacyPackages.${prev.stdenv.hostPlatform.system};
       nushell-skill = config.packages.nushell-skill;
       pi-catppuccin-latte = config.packages.pi-catppuccin-latte;
